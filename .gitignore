@@ -1,0 +1,46 @@
+# Dependencies & Build Outputs
+node_modules/
+**/node_modules/
+vendor/
+**/vendor/
+frontend/dist/
+frontend/dist-ssr/
+backend/frontend/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Databases & Runtime Logs
+*.sqlite
+*.sqlite-journal
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*.php
+
+# Temporary / Legacy helper scripts & old video
+demo_project_ocp.mp4
+fix_icons.js
+fix_refactoring.js
+refactor_to_html_fa.js
+replace_icons.js
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
