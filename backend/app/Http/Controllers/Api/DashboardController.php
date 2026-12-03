@@ -52,3 +52,56 @@ class DashboardController extends Controller
             return [
                 'stats' => [
                     'machines_actives' => $machinesActives,
+                    'alertes_ouvertes' => $alertesOuvertes,
+                    'interventions_en_cours' => $interventionsEnCours,
+                    'derniere_mesure' => 'A l\'instant', 
+                ],
+                'etat_machines' => [
+                    'operationnelles' => $machinesActives,
+                    'en_maintenance' => $machinesMaintenance,
+                    'hors_service' => $machinesPanne,
+                    'total' => $totalMachines,
+                    'taux_disponibilite' => $tauxDisponibilite
+                ],
+                'activite_recente' => $activiteRecente
+            ];
+        }));
+    }
+
+    public function getTechData($userId)
+    {
+        return response()->json(\Illuminate\Support\Facades\Cache::remember('dashboard_tech_data_' . $userId, 300, function () use ($userId) {
+            // 1. Tech's Interventions
+            $interventions = Intervention::with('machine')
+                ->where('user_id', $userId)
+                ->whereIn('statut', ['en_attente', 'en_cours'])
+                ->orderByRaw("CASE WHEN priorite = 'Urgent' THEN 0 ELSE 1 END") // Urgent priority first
+                ->latest()
+                ->get();
+
+            $myInterventionsCount = $interventions->count();
+            
+            $alertesCritiques = Alerte::where('statut', 'non_traitee')
+                ->where('niveau', 'critique')
+                ->count();
+
+            $machinesResponsables = Machine::count(); 
+            $machinesResponsablesEnAlerte = Machine::withCount(['alertes' => function($q) {
+                $q->where('statut', 'non_traitee');
+            }])->get()->where('alertes_count', '>', 0)->count();
+
+            return [
+                'stats' => [
+                    'mesures' => [], // Added to prevent React errors if it expects this property
+                    'mes_interventions' => $myInterventionsCount,
+                    'alertes_critiques' => $alertesCritiques,
+                    'machines_responsabilite' => [
+                        'total' => $machinesResponsables,
+                        'en_alerte' => $machinesResponsablesEnAlerte
+                    ]
+                ],
+                'interventions_prioritaires' => $interventions
+            ];
+        }));
+    }
+}
