@@ -67,3 +67,71 @@ body {
   background-color: #ace8c8;
   color: #004520;
 }
+
+/* ════════════════════════════════════════════════════
+   FOCUS — Anneaux de focus en vert OCP
+   ════════════════════════════════════════════════════ */
+:focus-visible {
+  outline: 2px solid #00853f;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ════════════════════════════════════════════════════
+   UTILITIES CUSTOM
+   ════════════════════════════════════════════════════ */
+
+/* Gradient text OCP */
+.text-gradient-ocp {
+  background: linear-gradient(135deg, #00853f, #3dba7e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Card style unifié */
+.card {
+  background: white;
+  border: 1px solid #dce8e1;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.card:hover {
+  box-shadow: 0 8px 24px 0 rgba(0, 133, 63, 0.12);
+}
+
+/* Badge base */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Fade-in animation */
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* Page transition */
+.page-enter {
+  animation: fadeIn 0.35s ease-out forwards;
+}
