@@ -77,3 +77,82 @@ const Login = ({ onNavigate }) => {
             name="email"
             type="email"
             autoComplete="email"
+            required
+            className="appearance-none block w-full px-4 py-3 border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-ocp-green focus:border-ocp-green sm:text-sm transition-colors duration-200"
+            placeholder="you@company.com"
+            value={formData.email}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="password">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="appearance-none block w-full px-4 py-3 border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-ocp-green focus:border-ocp-green sm:text-sm transition-colors duration-200"
+            placeholder="••••••••"
+            value={formData.password}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <input
+              id="remember-me"
+              name="remember-me"
+              type="checkbox"
+              className="h-4 w-4 text-ocp-green focus:ring-ocp-green border-slate-300 rounded cursor-pointer"
+            />
+            <label htmlFor="remember-me" className="ml-2 block text-sm text-slate-900 cursor-pointer">
+              Remember me
+            </label>
+          </div>
+
+          <div className="text-sm">
+            <a href="#" className="font-medium text-ocp-green hover:text-ocp-dark transition-colors duration-200">
+              Forgot your password?
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            disabled={loading}
+            className={`w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-ocp-green hover:bg-ocp-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ocp-green transition-colors duration-200 ${loading ? 'opacity-75 cursor-not-allowed' : ''}`}
+          >
+            {loading ? (
+              <span className="flex items-center">
+                <i className="fa-solid fa-spinner fa-spin mr-3"></i>
+                Processing...
+              </span>
+            ) : (
+              'Sign in'
+            )}
+          </button>
+        </div>
+      </form>
+
+      <div className="mt-6 text-center">
+        <p className="text-sm text-slate-600">
+          Don't have an account?{' '}
+          <button 
+            onClick={onNavigate}
+            className="font-medium text-ocp-green hover:text-ocp-dark transition-colors duration-200"
+          >
+            Register here
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
