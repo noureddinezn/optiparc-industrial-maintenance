@@ -136,3 +136,141 @@ const LandingPage = () => {
                         backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)',
                         backgroundSize: '28px 28px',
                     }}
+                />
+
+                {/* Accent glows */}
+                <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-green-500/15 rounded-full blur-3xl" />
+                <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl" />
+
+                {/* Content */}
+                <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
+                    {/* Badge */}
+                    <div className="inline-flex items-center gap-2.5 bg-green-500/10 border border-green-400/30 text-green-300 text-xs font-bold uppercase tracking-widest px-5 py-2 rounded-full mb-8 backdrop-blur-sm">
+                        <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        Plateforme GMAO — OptiParc
+                    </div>
+
+                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tight mb-6">
+                        Supervisez votre
+                        <span className="block bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent">
+                            parc industriel
+                        </span>
+                        en temps réel
+                    </h1>
+
+                    <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                        Une solution de gestion de maintenance assistée par ordinateur dédiée aux équipes techniques et de supervision d'OptiParc.
+                    </p>
+
+                    {/* CTA Buttons */}
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button
+                            onClick={() => navigate('/register')}
+                            className="group flex items-center gap-3 bg-green-600 hover:bg-green-500 text-white font-bold text-base px-8 py-4 rounded-2xl shadow-xl shadow-green-600/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-green-500/40"
+                        >
+                            <i className="fa-solid fa-rocket" aria-hidden="true"></i>
+                            Créer un compte
+                            <i className="fa-solid fa-arrow-right text-sm group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
+                        </button>
+                        <button
+                            onClick={() => navigate('/login')}
+                            className="flex items-center gap-3 border-2 border-white/30 hover:border-white/60 text-white font-bold text-base px-8 py-4 rounded-2xl backdrop-blur-sm hover:bg-white/10 transition-all duration-300 hover:-translate-y-1"
+                        >
+                            <i className="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                            Espace membre
+                        </button>
+                    </div>
+
+                    {/* Stats row */}
+                    <div className="mt-16 grid grid-cols-3 gap-6 max-w-lg mx-auto">
+                        {[
+                            { num: '500+', label: 'Machines' },
+                            { num: '24/7', label: 'Supervision' },
+                            { num: '99%', label: 'Disponibilité' },
+                        ].map(s => (
+                            <div key={s.label} className="text-center">
+                                <p className="text-3xl font-black text-white">{s.num}</p>
+                                <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1">{s.label}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Scroll indicator */}
+                <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/40 animate-bounce">
+                    <i className="fa-solid fa-chevron-down text-2xl" aria-hidden="true"></i>
+                </div>
+            </section>
+
+            {/* ═══════════════════════════════════════
+                FEATURES STRIP
+            ═══════════════════════════════════════ */}
+            <section className="bg-slate-50 border-y border-slate-200">
+                <div className="max-w-7xl mx-auto px-6 lg:px-10 py-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {[
+                        { icon: 'fa-bolt', color: 'text-amber-500 bg-amber-50', title: 'Alertes en Temps Réel', desc: 'Détectez les déviations machines instantanément grâce aux capteurs IoT intégrés.' },
+                        { icon: 'fa-qrcode', color: 'text-green-600 bg-green-50', title: 'Scan QR Code', desc: 'Identifiez et diagnostiquez chaque équipement en scannant son QR code dédié.' },
+                        { icon: 'fa-chart-line', color: 'text-blue-600 bg-blue-50', title: 'Suivi Analytique', desc: 'Visualisez la disponibilité, les KPIs et les tendances via un dashboard complet.' },
+                    ].map(f => (
+                        <div key={f.title} className="flex items-start gap-4 p-5 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${f.color}`}>
+                                <i className={`fa-solid ${f.icon} text-xl`} aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h3 className="text-base font-bold text-slate-800 mb-1">{f.title}</h3>
+                                <p className="text-sm text-slate-500 leading-relaxed">{f.desc}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* ═══════════════════════════════════════
+                À PROPOS D'OPTIPARC
+            ═══════════════════════════════════════ */}
+            <section id="apropos" className="py-24 px-6 lg:px-10 bg-white">
+                <div className="max-w-7xl mx-auto">
+
+                    {/* Section header */}
+                    <div className="text-center max-w-2xl mx-auto mb-16">
+                        <span className="text-xs font-bold uppercase tracking-[0.2em] text-green-600 mb-4 block">
+                            À propos d'OptiParc
+                        </span>
+                        <h2 className="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-4">
+                            Un leader mondial,
+                            <span className="text-green-700"> une maintenance d'excellence</span>
+                        </h2>
+                        <p className="text-lg text-slate-500">
+                            Découvrez pourquoi OptiParc mise sur une solution GMAO de pointe pour garantir la continuité de ses opérations.
+                        </p>
+                    </div>
+
+                    {/* Cards */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+                        {/* Card 1 */}
+                        <div className="group relative overflow-hidden bg-white border border-slate-100 rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-bl-full -z-0 group-hover:scale-150 transition-transform duration-700" />
+                            <div className="relative z-10">
+                                <div className="w-16 h-16 bg-green-100 text-green-700 rounded-2xl flex items-center justify-center mb-6 shadow-inner group-hover:bg-green-700 group-hover:text-white transition-colors duration-300">
+                                    <i className="fa-solid fa-earth-africa text-3xl" aria-hidden="true"></i>
+                                </div>
+                                <h3 className="text-xl font-extrabold text-slate-900 mb-3">
+                                    Leader Mondial des Phosphates
+                                </h3>
+                                <p className="text-slate-500 text-sm leading-relaxed">
+                                    OptiParc est le premier exportateur mondial de phosphates et de dérivés, contrôlant près de <strong>70%</strong> des réserves mondiales. Avec des opérations sur 4 continents, le groupe est un pilier stratégique de l'économie marocaine.
+                                </p>
+                                <div className="mt-6 flex items-center gap-2 text-green-700 text-sm font-bold">
+                                    <span>En savoir plus</span>
+                                    <i className="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Card 2 */}
+                        <div className="group relative overflow-hidden bg-gradient-to-br from-green-700 to-green-900 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 text-white">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-bl-full -z-0 group-hover:scale-150 transition-transform duration-700" />
+                            <div className="relative z-10">
+                                <div className="w-16 h-16 bg-white/10 backdrop-blur rounded-2xl flex items-center justify-center mb-6 shadow-inner">
+                                    <i className="fa-solid fa-wheat-awn text-3xl text-green-300" aria-hidden="true"></i>
