@@ -161,3 +161,84 @@ const AdminLayout = ({ children }) => {
               <p className="px-3 mb-4 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
                 Menu Principal
               </p>
+            )}
+
+            {navItems.map((item) => {
+              const isActive = location.pathname.includes(item.href);
+              return (
+                <button
+                  key={item.name}
+                  onClick={() => {
+                    navigate(item.href);
+                    setSidebarOpen(false);
+                  }}
+                  title={sidebarCollapsed ? item.name : undefined}
+                  className={`w-full flex items-center gap-3 rounded-lg text-sm font-medium transition-all duration-200 group relative
+                    ${sidebarCollapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}
+                    ${isActive
+                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25'
+                      : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    }`}
+                >
+                  <i
+                    className={`fa-solid ${item.icon} w-5 flex-shrink-0 transition-colors duration-200 ${
+                      isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
+                    }`}></i>
+                  {!sidebarCollapsed && (
+                    <>
+                      <span className="truncate">{item.name}</span>
+                      {item.badge && (
+                        <span className={`ml-auto text-[11px] font-bold min-w-[22px] text-center px-1.5 py-0.5 rounded-full ${
+                          isActive ? 'bg-white/20 text-white' : 'bg-rose-500/15 text-rose-400'
+                        }`}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </>
+                  )}
+                  {sidebarCollapsed && item.badge && (
+                    <span className="absolute top-1.5 right-2.5 h-2 w-2 rounded-full bg-emerald-400" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="px-3 pb-4">
+            {!sidebarCollapsed ? (
+              <div className="px-3 py-3 rounded-lg bg-slate-800/70 border border-slate-700/50">
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+                    <i className="fa-solid fa-microchip text-emerald-400 text-xs" ></i>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-slate-300 truncate">Système v1.0</p>
+                    <p className="text-[11px] text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                      <i className="fa-solid fa-circle text-[5px] animate-pulse" ></i>
+                      Opérationnel
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex justify-center">
+                <i className="fa-solid fa-circle text-emerald-400 text-[6px] animate-pulse" ></i>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* ═══════════════════════════════════════════
+          MAIN CONTENT AREA
+      ═══════════════════════════════════════════ */}
+      <main className={`pt-16 ${mainPadding} min-h-screen transition-all duration-300`}>
+        <div className="p-6 lg:p-8">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default AdminLayout;
