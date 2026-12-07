@@ -86,3 +86,91 @@ const TechLayout = ({ children }) => {
               <button
                 onClick={() => setProfileMenuOpen(!profileMenuOpen)}
                 className="flex items-center gap-2.5 py-1.5 px-2 rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center shadow-sm">
+                  <span className="text-white text-xs font-bold">TM</span>
+                </div>
+                <div className="hidden sm:block text-left">
+                  <p className="text-sm font-semibold text-slate-700 leading-tight">Mohamed T.</p>
+                  <p className="text-[11px] text-slate-400 leading-tight">Technicien</p>
+                </div>
+                <i className={`fa-solid fa-chevron-down hidden sm:block text-slate-400 text-[10px] transition-transform duration-200 ${profileMenuOpen ? 'rotate-180' : ''}`} ></i>
+              </button>
+
+              {profileMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setProfileMenuOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50">
+                    <div className="px-4 py-2.5 border-b border-slate-100">
+                      <p className="text-sm font-semibold text-slate-800">Mohamed Technicien</p>
+                      <p className="text-xs text-slate-400">tech@optiparc.ma</p>
+                      <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 rounded-full">
+                        Technicien
+                      </span>
+                    </div>
+                    <button onClick={() => { navigate('/tech/profile'); setProfileMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 transition-colors">
+                      <i className="fa-solid fa-user text-slate-400 w-4" ></i> Mon Profil
+                    </button>
+                    <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 transition-colors">
+                      <i className="fa-solid fa-gear text-slate-400 w-4" ></i> Paramètres
+                    </button>
+                    <hr className="my-1 border-slate-100" />
+                    <button onClick={() => navigate('/login')} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-600 hover:bg-rose-50 transition-colors">
+                      <i className="fa-solid fa-right-from-bracket w-4" ></i> Déconnexion
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ═══════════════════════════════════════════
+          MOBILE OVERLAY
+      ═══════════════════════════════════════════ */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black/40 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* ═══════════════════════════════════════════
+          LEFT SIDEBAR — INDUSTRIAL DARK THEME
+      ═══════════════════════════════════════════ */}
+      <aside
+        className={`fixed top-0 left-0 z-20 h-screen bg-[#0c1222] transform transition-all duration-300 ease-in-out
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+          lg:translate-x-0 ${sidebarWidth}`}
+      >
+        <div className="h-16 flex items-center gap-3 px-5 border-b border-slate-700/40">
+          <img
+            src={ocpLogo}
+            alt="OptiParc Logo"
+            className={`object-contain flex-shrink-0 transition-all duration-300 ${sidebarCollapsed ? 'h-8 w-8' : 'h-10'}`}
+          />
+          {!sidebarCollapsed && (
+            <div className="overflow-hidden">
+              <p className="text-[10px] text-slate-500 uppercase tracking-widest truncate">Maintenance</p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col h-[calc(100vh-4rem)] justify-between">
+          <nav className="px-3 py-6 space-y-1 overflow-y-auto">
+            {!sidebarCollapsed && (
+              <p className="px-3 mb-4 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-600">
+                Navigation
+              </p>
+            )}
+
+            {navItems.map((item) => {
+              const isActive = location.pathname.includes(item.href);
+              return (
+                <button
+                  key={item.name}
+                  onClick={() => {
+                    navigate(item.href);
+                    setSidebarOpen(false);
+                  }}
