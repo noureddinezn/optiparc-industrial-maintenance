@@ -217,3 +217,112 @@ const AdminDashboard = () => {
                                     tick={{ fontSize: 12, fill: '#94a3b8', fontWeight: 600 }}
                                     domain={[60, 100]}
                                 />
+                                <Tooltip content={<CustomTooltip />} />
+                                <Area
+                                    type="monotone"
+                                    dataKey="machines"
+                                    stroke="#10b981"
+                                    strokeWidth={3}
+                                    fill="url(#colorMachines)"
+                                    dot={{ r: 4, fill: '#10b981', stroke: '#fff', strokeWidth: 2 }}
+                                    activeDot={{ r: 6, fill: '#10b981', stroke: '#fff', strokeWidth: 3 }}
+                                />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                {/* ── Donut Chart (1/3 width) ── */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 flex flex-col">
+                    <h2 className="text-lg font-bold text-slate-800 mb-4">Répartition par Statut</h2>
+                    <div className="flex-1 flex items-center justify-center">
+                        <div className="relative w-48 h-48">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={donutData}
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={55}
+                                        outerRadius={80}
+                                        paddingAngle={4}
+                                        dataKey="value"
+                                        stroke="none"
+                                    >
+                                        {donutData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={DONUT_COLORS[index % DONUT_COLORS.length]} />
+                                        ))}
+                                    </Pie>
+                                </PieChart>
+                            </ResponsiveContainer>
+                            {/* Center Label */}
+                            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span className="text-2xl font-black text-slate-900">{totalDonut}</span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Machines</span>
+                            </div>
+                        </div>
+                    </div>
+                    {/* Legend */}
+                    <div className="grid grid-cols-1 gap-2.5 mt-4 pt-4 border-t border-slate-100">
+                        {donutData.map((entry, index) => (
+                            <div key={entry.name} className="flex items-center justify-between">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: DONUT_COLORS[index] }} />
+                                    <span className="text-sm font-medium text-slate-600">{entry.name}</span>
+                                </div>
+                                <span className="text-sm font-bold text-slate-800">({entry.value})</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            {/* ═══ BOTTOM ROW: ALERTS ═══ */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="flex items-center justify-between px-6 sm:px-8 pt-6 sm:pt-8 pb-4">
+                    <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2.5">
+                        <i className="fa-solid fa-bell text-rose-500 w-5 h-5" ></i>
+                        Alertes Majeures Non Résolues
+                    </h2>
+                    <button className="text-slate-400 hover:text-slate-600 transition-colors p-1">
+                        <i className="fa-solid fa-external-link-alt w-4 h-4" ></i>
+                    </button>
+                </div>
+
+                <div className="divide-y divide-slate-100">
+                    {alertsData.map((alert) => (
+                        <div key={alert.id} className="flex items-center justify-between px-6 sm:px-8 py-4 hover:bg-slate-50/80 transition-colors group">
+                            <div className="flex items-center gap-4 min-w-0 flex-1">
+                                {/* Priority Badge */}
+                                <span className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black text-white ${
+                                    alert.priority === 'P1' ? 'bg-rose-500' :
+                                    alert.priority === 'P2' ? 'bg-amber-500' : 'bg-sky-500'
+                                }`}>
+                                    {alert.priority}
+                                </span>
+
+                                <div className="min-w-0">
+                                    <p className="text-sm font-bold text-slate-800 truncate">{alert.machine}</p>
+                                    <p className="text-xs text-slate-400 truncate mt-0.5">{alert.desc}</p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-4 flex-shrink-0 ml-4">
+                                <span className="text-xs font-medium text-slate-400 hidden sm:block whitespace-nowrap">{alert.date}</span>
+                                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap ${
+                                    alert.status === 'Ouvert'
+                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                        : 'bg-rose-50 text-rose-600 border border-rose-200'
+                                }`}>
+                                    {alert.status}
+                                </span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default AdminDashboard;
