@@ -218,3 +218,113 @@ const AdminParametres = () => {
                                                             </button>
                                                         </div>
                                                     </div>
+
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'securite' && (
+                    <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500 fade-in">
+                        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div className="p-8 border-b border-slate-100">
+                                <h2 className="text-xl font-bold text-slate-800 mb-1 flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                        <i className="fa-solid fa-lock w-4 h-4" ></i>
+                                    </div>
+                                    Mots de passe et Authentification
+                                </h2>
+                                <p className="text-sm text-slate-500 ml-11">Renforcez la sécurité de votre compte administrateur.</p>
+                            </div>
+                            
+                            <div className="p-8 flex flex-col lg:flex-row gap-12">
+                                {/* Update Password */}
+                                <div className="flex-1 space-y-5">
+                                    <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">Changer le mot de passe</h3>
+                                    
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Mot de passe actuel</label>
+                                        <input type="password" placeholder="••••••••" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nouveau mot de passe</label>
+                                        <input type="password" placeholder="••••••••" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all" />
+                                    </div>
+                                    <div className="pt-2">
+                                        <button className="bg-slate-900 text-white hover:bg-emerald-600 px-6 py-3 rounded-xl font-bold text-sm transition-colors shadow-sm w-full sm:w-auto">
+                                            Mettre à jour le mot de passe
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* 2FA & Sessions */}
+                                <div className="flex-1 space-y-8">
+                                    {/* 2FA */}
+                                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                                    <i className="fa-solid fa-mobile-screen text-slate-400" ></i>
+                                                    Authentification à 2 facteurs (2FA)
+                                                </h3>
+                                                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                                                    Protégez votre compte avec une étape de sécurité supplémentaire lors de la connexion.
+                                                </p>
+                                            </div>
+                                            <button 
+                                                onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
+                                                className={`text-3xl transition-colors ${twoFactorEnabled ? 'text-emerald-500' : 'text-slate-300 hover:text-slate-400'}`}
+                                            >
+                                                <i className={`fa-solid ${twoFactorEnabled ? 'fa-toggle-on' : 'fa-toggle-off'}`}></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Sessions */}
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">Sessions Actives</h3>
+                                        <div className="space-y-3">
+                                            <div className="flex items-center justify-between p-4 rounded-xl border border-emerald-100 bg-emerald-50/50">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                                        <i className="fa-solid fa-desktop" ></i>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-bold text-slate-800">Windows 11 • Chrome</p>
+                                                        <p className="text-xs text-emerald-600 font-medium mt-0.5">Session actuelle • Rabat, MA</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-white">
+                                                <div className="flex items-center gap-4">
+                                                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                                                        <i className="fa-solid fa-mobile-screen" ></i>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm font-bold text-slate-700">iPhone 14 Pro • Safari</p>
+                                                        <p className="text-xs text-slate-400 mt-0.5">Dernière activité il y a 2 jours</p>
+                                                    </div>
+                                                </div>
+                                                <button className="text-xs font-bold text-rose-500 hover:text-rose-700 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+                                                    Déconnecter
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default AdminParametres;
