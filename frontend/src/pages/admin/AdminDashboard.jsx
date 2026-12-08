@@ -107,3 +107,113 @@ const AdminDashboard = () => {
             } finally {
                 setLoading(false);
             }
+        };
+        fetchAll();
+    }, []);
+
+    const totalDonut = donutData.reduce((acc, d) => acc + d.value, 0);
+
+    if (loading) {
+        return (
+            <div className="min-h-[60vh] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-3 text-slate-500">
+                    <i className="fa-solid fa-spinner fa-spin fa-2x text-emerald-500" aria-hidden="true"></i>
+                    <p className="font-medium text-sm">Chargement du tableau de bord...</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="max-w-7xl mx-auto space-y-6">
+
+            {/* ═══ HEADER ═══ */}
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white">
+                            <i className="fa-solid fa-chart-line w-5 h-5" ></i>
+                        </div>
+                        Espace Administrateur
+                    </h1>
+                    <p className="text-slate-500 text-sm mt-1 ml-1">Supervision en temps réel de votre parc industriel et des interventions.</p>
+                </div>
+                <div className="bg-white px-4 py-2.5 rounded-xl shadow-sm border border-slate-200 text-sm font-semibold text-slate-600 flex items-center gap-2 whitespace-nowrap">
+                    <i className="fa-solid fa-clock w-4 h-4 text-emerald-500" ></i>
+                    Mis à jour : <span className="text-emerald-600 font-bold">En direct</span>
+                </div>
+            </header>
+
+            {/* ═══ KPI GRID (4 Cards) ═══ */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <KPICard
+                    icon={'fa-microchip'}
+                    iconBg="bg-indigo-50"
+                    iconColor="text-indigo-600"
+                    label="Total Machines"
+                    value={stats.totalMachines}
+                    subtitle="Enregistrées dans le système"
+                    subtitleColor="text-slate-400"
+                />
+                <KPICard
+                    icon={'fa-check-circle'}
+                    iconBg="bg-emerald-50"
+                    iconColor="text-emerald-600"
+                    label="Taux de Disponibilité"
+                    value={`${stats.disponibilite}%`}
+                    subtitle="Sur l'ensemble du parc"
+                    subtitleColor="text-slate-400"
+                />
+                <KPICard
+                    icon={'fa-triangle-exclamation'}
+                    iconBg="bg-amber-50"
+                    iconColor="text-amber-600"
+                    label="Machines en Panne"
+                    value={stats.enPanne}
+                    subtitle={`${stats.enPanne} en attente`}
+                    subtitleColor="text-amber-600"
+                />
+                <KPICard
+                    icon={'fa-screwdriver-wrench'}
+                    iconBg="bg-sky-50"
+                    iconColor="text-sky-600"
+                    label="Interventions en Cours"
+                    value={stats.interventions}
+                    subtitle="Ouvertes à clôturer"
+                    subtitleColor="text-slate-400"
+                />
+            </div>
+
+            {/* ═══ CHARTS ROW ═══ */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                {/* ── Area Chart (2/3 width) ── */}
+                <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <div className="flex items-center justify-between mb-6">
+                        <h2 className="text-lg font-bold text-slate-800">Suivi de la Disponibilité</h2>
+                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100">
+                            Cible : 95%
+                        </span>
+                    </div>
+                    <div className="h-64 sm:h-72">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={activityData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                                <defs>
+                                    <linearGradient id="colorMachines" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                                <XAxis
+                                    dataKey="name"
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tick={{ fontSize: 12, fill: '#94a3b8', fontWeight: 600 }}
+                                />
+                                <YAxis
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tick={{ fontSize: 12, fill: '#94a3b8', fontWeight: 600 }}
+                                    domain={[60, 100]}
+                                />
