@@ -108,3 +108,113 @@ const AdminParametres = () => {
                                 }`}
                             >
                                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
+                                    isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                                }`}>
+                                    <i className={`fa-solid ${tab.icon} w-4 h-4`}></i>
+                                </div>
+                                <div>
+                                    <p className={`font-bold text-sm ${isActive ? 'text-white' : 'text-slate-800'}`}>{tab.name}</p>
+                                    <p className={`text-xs mt-0.5 ${isActive ? 'text-emerald-100' : 'text-slate-400'}`}>{tab.desc}</p>
+                                </div>
+                            </button>
+                        );
+                    })}
+                </nav>
+            </div>
+
+            {/* ── CONTENT AREA ── */}
+            <div className="flex-1">
+                {activeTab === 'seuils' && (
+                    <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500 fade-in">
+                        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div className="bg-gradient-to-r from-slate-900 to-slate-800 p-8 text-white relative overflow-hidden">
+                                <div className="absolute top-0 right-0 p-8 opacity-10">
+                                    <i className="fa-solid fa-sliders w-32 h-32 transform rotate-12" ></i>
+                                </div>
+                                <div className="relative z-10">
+                                    <h2 className="text-2xl font-black mb-2">Règles et Seuils d'Alerte</h2>
+                                    <p className="text-slate-400 text-sm max-w-lg">
+                                        Définissez les limites critiques (température et pression) pour déclencher automatiquement des alertes sur vos équipements.
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div className="p-8">
+                                {loading ? (
+                                    <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+                                        <i className="fa-solid fa-spinner fa-spin fa-2x text-emerald-500 mb-4" aria-hidden="true"></i>
+                                        <p className="font-medium text-sm">Chargement des paramètres équipements...</p>
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 gap-5">
+                                        {machines.map((machine) => {
+                                            const tempRule = machine.regles?.find(r => r.type_mesure === 'temperature')?.seuil_max || '';
+                                            const pressRule = machine.regles?.find(r => r.type_mesure === 'pression')?.seuil_max || '';
+                                            const isSaving = savingId === machine.id;
+                                            
+                                            return (
+                                                <div key={machine.id} className="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-emerald-300 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+                                                    
+                                                    <div className="flex items-center gap-4 min-w-[240px]">
+                                                        <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 group-hover:text-emerald-600 group-hover:bg-emerald-50 transition-colors">
+                                                            <i className="fa-solid fa-microchip w-5 h-5" ></i>
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-bold text-slate-800 text-base">{machine.nom}</p>
+                                                            <p className="text-xs text-slate-400 font-mono mt-0.5">ID: {machine.id}</p>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 flex-1 justify-end">
+                                                        <div className="relative w-full sm:w-32">
+                                                            <label className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                                                <i className="fa-solid fa-temperature-half text-rose-500" ></i> Max Temp
+                                                            </label>
+                                                            <div className="relative">
+                                                                <input 
+                                                                    type="number" 
+                                                                    value={tempRule}
+                                                                    onChange={(e) => handleSeuilChange(machine.id, 'temperature', e.target.value)}
+                                                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-8 py-2.5 text-sm font-mono font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all" 
+                                                                    placeholder="ex: 80"
+                                                                />
+                                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">°C</span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="relative w-full sm:w-32">
+                                                            <label className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                                                <i className="fa-solid fa-gauge-high text-blue-500" ></i> Max Press
+                                                            </label>
+                                                            <div className="relative">
+                                                                <input 
+                                                                    type="number" 
+                                                                    value={pressRule}
+                                                                    onChange={(e) => handleSeuilChange(machine.id, 'pression', e.target.value)}
+                                                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-10 py-2.5 text-sm font-mono font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all" 
+                                                                    placeholder="ex: 10"
+                                                                />
+                                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Bar</span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="pt-5 sm:pt-6 w-full sm:w-auto">
+                                                            <button 
+                                                                onClick={() => saveMachineRules(machine)}
+                                                                disabled={isSaving}
+                                                                className={`w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                                                                    isSaving 
+                                                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed' 
+                                                                    : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 hover:border-emerald-600 hover:shadow-lg hover:shadow-emerald-600/20'
+                                                                }`}
+                                                            >
+                                                                {isSaving ? (
+                                                                    <i className="fa-solid fa-spinner fa-spin w-4 h-4" aria-hidden="true"></i>
+                                                                ) : (
+                                                                    <>
+                                                                        <i className="fa-solid fa-check w-3.5 h-3.5" ></i> Appliquer
+                                                                    </>
+                                                                )}
+                                                            </button>
+                                                        </div>
+                                                    </div>
