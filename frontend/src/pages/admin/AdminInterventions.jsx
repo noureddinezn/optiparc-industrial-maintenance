@@ -228,3 +228,118 @@ const AdminInterventions = () => {
                                             <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${style.badge} font-bold text-xs`}>
                                                 <span className="relative flex h-2 w-2">
                                                     {style.spin && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${style.dot}`}></span>}
+                                                    <span className={`relative inline-flex rounded-full h-2 w-2 ${style.dot}`}></span>
+                                                </span>
+                                                {inv.statut.replace('_', ' ').toUpperCase()}
+                                            </div>
+                                        </td>
+                                        <td className="px-8 py-6 text-sm font-semibold text-slate-500">
+                                            {new Date(inv.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {/* Create Modal */}
+            {isModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h2 className="text-2xl font-black text-slate-800">Nouvelle Intervention</h2>
+                            <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors bg-white p-2 rounded-full hover:bg-slate-100">
+                                <i className="fa-solid fa-times w-6 h-6" ></i>
+                            </button>
+                        </div>
+                        <div className="p-8 overflow-y-auto">
+                            <form onSubmit={handleCreateIntervention} className="space-y-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-bold text-slate-700">Machine</label>
+                                        <select 
+                                            required
+                                            value={newIntervention.machine_id}
+                                            onChange={e => setNewIntervention({...newIntervention, machine_id: e.target.value})}
+                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-indigo-500 focus:bg-white outline-none focus:ring-4 focus:ring-indigo-500/10"
+                                        >
+                                            <option value="">Sélectionner une machine</option>
+                                            {machines.map(m => (
+                                                <option key={m.id} value={m.id}>{m.nom} - {m.emplacement}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-bold text-slate-700">Technicien</label>
+                                        <select 
+                                            required
+                                            value={newIntervention.user_id}
+                                            onChange={e => setNewIntervention({...newIntervention, user_id: e.target.value})}
+                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-indigo-500 focus:bg-white outline-none focus:ring-4 focus:ring-indigo-500/10"
+                                        >
+                                            <option value="">Assigner un technicien</option>
+                                            {technicians.map(t => (
+                                                <option key={t.id} value={t.id}>{t.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-bold text-slate-700">Priorité</label>
+                                    <div className="flex gap-4">
+                                        <label className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${newIntervention.priorite === 'Normal' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600'}`}>
+                                            <input type="radio" name="priorite" value="Normal" className="hidden" 
+                                                checked={newIntervention.priorite === 'Normal'} onChange={() => setNewIntervention({...newIntervention, priorite: 'Normal'})} />
+                                            <span className="font-bold">Normale</span>
+                                        </label>
+                                        <label className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${newIntervention.priorite === 'Urgent' ? 'border-rose-500 bg-rose-50 text-rose-700' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-600'}`}>
+                                            <input type="radio" name="priorite" value="Urgent" className="hidden" 
+                                                checked={newIntervention.priorite === 'Urgent'} onChange={() => setNewIntervention({...newIntervention, priorite: 'Urgent'})} />
+                                            <span className="font-bold">Urgente</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-bold text-slate-700">Description</label>
+                                    <textarea 
+                                        required
+                                        rows="4"
+                                        value={newIntervention.description}
+                                        onChange={e => setNewIntervention({...newIntervention, description: e.target.value})}
+                                        placeholder="Détails de l'intervention à réaliser..."
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-indigo-500 focus:bg-white outline-none focus:ring-4 focus:ring-indigo-500/10 resize-none"
+                                    ></textarea>
+                                </div>
+                                <div className="pt-4 flex justify-end gap-3">
+                                    <button type="button" onClick={() => setIsModalOpen(false)} className="px-6 py-3 text-slate-600 font-bold hover:bg-slate-100 rounded-xl transition-colors">
+                                        Annuler
+                                    </button>
+                                    <button type="submit" disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-indigo-600/20 transition-all disabled:opacity-70">
+                                        {submitting ? 'Création...' : 'Créer l\'intervention'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const FilterButton = ({ label, value, current, onClick }) => (
+    <button 
+        onClick={() => onClick(value)}
+        className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
+            current === value 
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' 
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+        }`}
+    >
+        {label}
+    </button>
+);
+
+export default AdminInterventions;
