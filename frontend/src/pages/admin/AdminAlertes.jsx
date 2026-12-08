@@ -60,3 +60,64 @@ const AdminAlertes = () => {
                     <button onClick={() => setFilter('resolues')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${filter === 'resolues' ? 'bg-emerald-50 text-emerald-600' : 'text-slate-500 hover:text-slate-700'}`}>Résolues</button>
                 </div>
             </div>
+
+            {loading ? (
+                <div className="flex justify-center p-12">
+                    <i className="fa-solid fa-spinner fa-spin fa-2x text-rose-500" aria-hidden="true"></i>
+                </div>
+            ) : filteredAlertes.length === 0 ? (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center">
+                    <i className="fa-solid fa-shield-halved w-16 h-16 text-emerald-400 mx-auto mb-4"  ></i>
+                    <h3 className="text-xl font-bold text-slate-800">Aucune Alerte</h3>
+                    <p className="text-slate-500 mt-2">Le parc fonctionne normalement sans aucune déviation.</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredAlertes.map((alerte) => (
+                        <div key={alerte.id} className={`bg-white rounded-2xl shadow-sm border p-6 relative overflow-hidden transition-shadow hover:shadow-md ${alerte.statut !== 'resolue' ? 'border-rose-200' : 'border-slate-200 opacity-75'}`}>
+                            {alerte.statut !== 'resolue' && (
+                                <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                                    <i className="fa-solid fa-fire w-32 h-32 text-rose-500"  ></i>
+                                </div>
+                            )}
+                            
+                            <div className="flex justify-between items-start relative z-10">
+                                <div className="flex items-center gap-3">
+                                    <div className={`p-3 rounded-xl ${alerte.statut !== 'resolue' ? (alerte.niveau === 'critique' ? 'bg-rose-50' : 'bg-amber-50') : 'bg-slate-50'}`}>
+                                        {getIcon(alerte.niveau)}
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900 capitalize">Alerte {alerte.niveau}</h3>
+                                        <p className="text-sm font-bold text-slate-500">{alerte.machine?.nom || 'Machine'}</p>
+                                    </div>
+                                </div>
+                                <span className="text-xs font-bold text-slate-400">{new Date(alerte.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                            </div>
+
+                            <div className="mt-4 mb-6 relative z-10">
+                                <p className="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 text-sm font-medium">
+                                    {alerte.message}
+                                </p>
+                            </div>
+
+                            <div className="flex justify-end relative z-10">
+                                {alerte.statut !== 'resolue' ? (
+                                    <button onClick={() => markAsResolved(alerte.id)} className="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors shadow-sm shadow-rose-600/20">
+                                        Acquitter (Marquer Résolu)
+                                    </button>
+                                ) : (
+                                    <span className="text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 border border-emerald-100">
+                                        <i className="fa-solid fa-shield-halved w-5 h-5"  ></i>
+                                        Alerte Levée
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default AdminAlertes;
