@@ -113,3 +113,118 @@ const AdminInterventions = () => {
                         </div>
                         Gestion des Interventions
                     </h1>
+                    <p className="text-slate-500 font-medium mt-3 text-lg">Supervisez l'ensemble des opérations de maintenance en temps réel.</p>
+                </div>
+                <button 
+                    onClick={() => setIsModalOpen(true)}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-indigo-600/20 transition-all transform hover:-translate-y-0.5"
+                >
+                    <i className="fa-solid fa-plus" ></i> Nouvelle Intervention
+                </button>
+            </div>
+
+            {/* KPI Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Total Interventions</h3>
+                        <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg"><i className="fa-solid fa-screwdriver-wrench w-5 h-5" ></i></div>
+                    </div>
+                    <p className="text-4xl font-black text-slate-800">{stats.total}</p>
+                </div>
+                <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">En Cours</h3>
+                        <div className="p-2 bg-blue-100 text-blue-600 rounded-lg"><i className="fa-solid fa-sync w-5 h-5" ></i></div>
+                    </div>
+                    <p className="text-4xl font-black text-slate-800">{stats.enCours}</p>
+                </div>
+                <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider">En Attente</h3>
+                        <div className="p-2 bg-amber-100 text-amber-600 rounded-lg"><i className="fa-solid fa-clock w-5 h-5" ></i></div>
+                    </div>
+                    <p className="text-4xl font-black text-slate-800">{stats.enAttente}</p>
+                </div>
+            </div>
+
+            {/* Filters & Search */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col sm:flex-row gap-4 items-center justify-between">
+                <div className="relative w-full sm:max-w-md group">
+                    <i className="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors"  ></i>
+                    <input 
+                        type="text" placeholder="Rechercher une machine, une description..."
+                        value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                        className="w-full pl-11 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-sm font-medium focus:border-indigo-500 focus:bg-white outline-none transition-all focus:ring-4 focus:ring-indigo-500/10"
+                    />
+                </div>
+                <div className="flex items-center gap-3 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 hide-scrollbar">
+                    <FilterButton label="Toutes" value="all" current={filterStatus} onClick={setFilterStatus} />
+                    <FilterButton label="En attente" value="en_attente" current={filterStatus} onClick={setFilterStatus} />
+                    <FilterButton label="En cours" value="en_cours" current={filterStatus} onClick={setFilterStatus} />
+                    <FilterButton label="Terminées" value="terminee" current={filterStatus} onClick={setFilterStatus} />
+                </div>
+            </div>
+
+            {/* Premium Data Grid */}
+            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="bg-slate-50/80 border-b border-slate-100">
+                                <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-wider">Intervention</th>
+                                <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-wider">Technicien</th>
+                                <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-wider">Priorité</th>
+                                <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-wider">Statut</th>
+                                <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-wider">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-50">
+                            {loading ? (
+                                <tr><td colSpan="5" className="p-12 text-center text-slate-400"><i className="fa-solid fa-spinner fa-spin fa-2x text-indigo-500 mx-auto mb-4 block" aria-hidden="true"></i>Chargement des données...</td></tr>
+                            ) : filtered.length === 0 ? (
+                                <tr><td colSpan="5" className="p-16 text-center text-slate-400 font-medium text-lg">Aucune intervention ne correspond à vos critères.</td></tr>
+                            ) : filtered.map((inv) => {
+                                const style = getStatusStyle(inv.statut);
+                                
+                                return (
+                                    <tr key={inv.id} className="hover:bg-slate-50/80 transition-colors group">
+                                        <td className="px-8 py-6">
+                                            <div className="flex items-start gap-4">
+                                                <div className="mt-1 p-2.5 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 shadow-sm group-hover:scale-110 transition-transform">
+                                                    <i className="fa-solid fa-screwdriver-wrench w-5 h-5"  ></i>
+                                                </div>
+                                                <div>
+                                                    <p className="text-base font-bold text-slate-900">{inv.machine?.nom || 'Machine Inconnue'}</p>
+                                                    <p className="text-sm text-slate-500 mt-1 max-w-md truncate">{inv.description}</p>
+                                                    {inv.alerte && (
+                                                        <span className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">
+                                                            <i className="fa-solid fa-exclamation-triangle w-3 h-3"  ></i>
+                                                            Suite à: {inv.alerte.type}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-8 py-6">
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-sm shadow-md">
+                                                    {(inv.user?.name || 'Inconnu').substring(0,2).toUpperCase()}
+                                                </div>
+                                                <span className="text-sm font-semibold text-slate-700">{inv.user?.name || 'Non assigné'}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-8 py-6">
+                                            {inv.priorite === 'Urgent' ? (
+                                                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">Urgent</span>
+                                            ) : (
+                                                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">Normal</span>
+                                            )}
+                                        </td>
+                                        <td className="px-8 py-6">
+                                            <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${style.badge} font-bold text-xs`}>
+                                                <span className="relative flex h-2 w-2">
+                                                    {style.spin && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${style.dot}`}></span>}
