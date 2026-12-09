@@ -111,3 +111,116 @@ const AdminTechnicians = () => {
 
       {loading ? (
         <div className="flex justify-center py-20">
+          <i className="fa-solid fa-spinner fa-spin fa-2x text-emerald-600" aria-hidden="true"></i>
+        </div>
+      ) : techniciens.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+          <i className="fa-solid fa-user-tie text-4xl text-slate-300 mb-4" ></i>
+          <p className="text-slate-500 font-medium">Aucun utilisateur n'est enregistré dans le système.</p>
+          <button onClick={openAddModal} className="mt-4 text-emerald-600 font-semibold hover:underline">
+            Ajouter un utilisateur
+          </button>
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead className="bg-slate-50">
+              <tr>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Technicien
+                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Email
+                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Rôle
+                </th>
+                <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Date de création
+                </th>
+                <th scope="col" className="px-6 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-slate-200">
+              {techniciens.map((tech) => (
+                <tr key={tech.id} className="hover:bg-slate-50 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className="h-10 w-10 flex-shrink-0 bg-emerald-100 rounded-full flex items-center justify-center border border-emerald-200">
+                        <span className="text-emerald-700 font-bold text-sm">
+                          {tech.name.charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="ml-4">
+                        <div className="text-sm font-bold text-slate-900">{tech.name}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-slate-600">{tech.email}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                      {tech.role}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    {new Date(tech.created_at).toLocaleDateString('fr-FR')}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button 
+                      onClick={() => { setSelectedTech(tech); setIsDetailsModalOpen(true); }}
+                      className="text-sky-500 hover:text-sky-700 mr-4 transition-colors"
+                      title="Voir Profil"
+                    >
+                      <i className="fa-solid fa-eye" ></i>
+                    </button>
+                    <button 
+                      onClick={() => openEditModal(tech)}
+                      className="text-amber-500 hover:text-amber-700 mr-4 transition-colors"
+                      title="Modifier"
+                    >
+                      <i className="fa-solid fa-pen-to-square" ></i>
+                    </button>
+                    <button 
+                      onClick={() => handleDelete(tech.id)}
+                      className="text-rose-500 hover:text-rose-700 transition-colors"
+                      title="Supprimer"
+                    >
+                      <i className="fa-solid fa-trash" ></i>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Modal Ajout/Modification */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+              <h3 className="text-lg font-bold text-slate-800">
+                {isEditing ? 'Modifier Utilisateur' : 'Nouvel Utilisateur'}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 p-1">
+                <i className="fa-solid fa-xmark text-xl" ></i>
+              </button>
+            </div>
+            
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              {error && (
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-lg">
+                  {error}
+                </div>
+              )}
+              
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Nom complet</label>
+                <input 
+                  type="text" required
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
