@@ -102,3 +102,107 @@ const AdminProfile = () => {
             alert("Erreur lors de la mise à jour de l'avatar.");
         } finally {
             setIsUploading(false);
+        }
+    };
+
+    const handleEditSubmit = async (e) => {
+        e.preventDefault();
+        setIsSaving(true);
+        try {
+            // Simulate network request
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            setAdminInfo(prev => ({ ...prev, phone: editForm.phone }));
+            setIsEditModalOpen(false);
+            alert("Profil mis à jour avec succès.");
+        } catch (error) {
+            console.error(error);
+            alert("Erreur lors de la mise à jour du profil.");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    if (loading) return (
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-3 text-slate-500">
+                <i className="fa-solid fa-spinner fa-spin fa-2x text-emerald-600" aria-hidden="true"></i>
+                <p className="font-medium">Chargement du profil administrateur...</p>
+            </div>
+        </div>
+    );
+
+    return (
+        <div className="min-h-screen bg-slate-50/50 pb-20 relative">
+            <div className="max-w-5xl mx-auto space-y-8">
+                
+                {/* ── 1. Sleek Profile Header ── */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
+                    <div className="h-32 bg-gradient-to-r from-slate-900 to-emerald-900 absolute top-0 w-full z-0"></div>
+                    
+                    <button 
+                        onClick={() => setIsEditModalOpen(true)}
+                        className="absolute top-4 right-4 z-20 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+                    >
+                        <i className="fa-solid fa-pen-to-square w-4 h-4"  ></i> <span className="hidden sm:inline">Modifier le Profil</span>
+                    </button>
+
+                    <div className="relative z-10 px-6 sm:px-10 pt-16 pb-8 flex flex-col sm:flex-row sm:items-end gap-6">
+                        <div className="relative group cursor-pointer flex-shrink-0" onClick={handleAvatarClick}>
+                            <div className="h-28 w-28 rounded-full border-4 border-white bg-emerald-100 shadow-md overflow-hidden relative flex items-center justify-center">
+                                <span className="absolute text-3xl font-bold text-emerald-600">
+                                    {getInitials(adminInfo.name)}
+                                </span>
+                                {avatarUrl && (
+                                    <img 
+                                        src={avatarUrl} 
+                                        alt={adminInfo.name} 
+                                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isUploading ? 'opacity-50' : 'opacity-100'}`} 
+                                        onError={(e) => e.target.style.display = 'none'}
+                                    />
+                                )}
+                                <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <i className="fa-solid fa-camera w-8 h-8 text-white"  ></i>
+                                </div>
+                                {isUploading && (
+                                    <div className="absolute inset-0 flex items-center justify-center bg-white/30 backdrop-blur-sm z-10">
+                                        <i className="fa-solid fa-spinner fa-spin fa-lg text-emerald-600" aria-hidden="true"></i>
+                                    </div>
+                                )}
+                            </div>
+                            <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleFileChange} />
+                            
+                            <span className="absolute bottom-2 right-2 flex h-4 w-4">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white"></span>
+                            </span>
+                        </div>
+
+                        <div className="flex-1 w-full">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div>
+                                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                                        {adminInfo.name}
+                                        <i className="fa-solid fa-shield-halved w-7 h-7 text-emerald-600"  ></i>
+                                    </h1>
+                                    <p className="text-lg font-medium text-slate-500 mt-1">{adminInfo.role}</p>
+                                </div>
+                                <div className="flex flex-col gap-2 text-sm text-slate-600 font-medium bg-slate-50 p-3 rounded-xl border border-slate-100 w-full sm:w-auto">
+                                    <div className="flex items-center gap-2"><i className="fa-solid fa-envelope w-4 h-4 text-emerald-600"  ></i> <span className="truncate">{adminInfo.email}</span></div>
+                                    <div className="flex items-center gap-2"><i className="fa-solid fa-phone w-4 h-4 text-emerald-600"  ></i> {adminInfo.phone}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="px-6 sm:px-10 pb-8 border-t border-slate-100 pt-6 bg-slate-50/50">
+                        <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3 flex items-center gap-2">
+                            <i className="fa-solid fa-shield-halved w-4 h-4"  ></i> Accès & Autorisations
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                            {adminInfo.skills.map((skill, index) => (
+                                <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 shadow-sm">
+                                    {skill}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
