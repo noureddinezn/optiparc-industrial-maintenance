@@ -119,3 +119,124 @@ const DashboardTech = () => {
                                 </p>
                                 <p className="text-xs text-slate-500 mt-0.5">
                                     {new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })}
+                                </p>
+                            </div>
+                            <div className="w-px h-12 bg-white/10 hidden sm:block" />
+                            <button
+                                onClick={() => navigate('/tech/scanner')}
+                                className="group flex items-center gap-2.5 px-5 py-3 rounded-2xl font-bold text-sm text-white shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-green-500/30"
+                                style={{ background:'linear-gradient(135deg, #059669, #10b981)' }}
+                            >
+                                <i className="fa-solid fa-qrcode text-base group-hover:rotate-12 transition-transform duration-300" aria-hidden="true"></i>
+                                Scanner QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        {[
+                            { label:'Alertes', value: stats.urgences, icon:'fa-triangle-exclamation', color:'text-rose-400', note: stats.urgences>0?'Critique':'RAS' },
+                            { label:'En Attente', value: stats.en_attente, icon:'fa-hourglass-half', color:'text-amber-400', note:'À démarrer' },
+                            { label:'En Cours', value: stats.en_cours, icon:'fa-gear fa-spin', color:'text-sky-400', note:'Actives' },
+                            { label:'Résolues', value: stats.resolues, icon:'fa-circle-check', color:'text-green-400', note:'Ce mois' },
+                        ].map(s => (
+                            <div key={s.label} className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0">
+                                    <i className={`fa-solid ${s.icon} text-sm ${s.color}`} aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <p className="text-2xl font-black text-white leading-none">{s.value}</p>
+                                    <p className="text-xs text-slate-400 mt-0.5">{s.label} · <span className="text-slate-500">{s.note}</span></p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+          
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+              
+                <div className="xl:col-span-4 space-y-5">
+
+            
+                    <div>
+                        <div className="flex items-center gap-2 mb-4">
+                            <div className="w-1 h-5 bg-green-600 rounded-full" />
+                            <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest">Actions Rapides</h2>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            {[
+                                { icon:'fa-qrcode', label:'Scanner', sub:'Identifier', path:'/tech/scanner', gradient:'from-indigo-500 to-purple-600' },
+                                { icon:'fa-triangle-exclamation', label:'Signaler', sub:'Alerte urgente', path:'/tech/signaler', gradient:'from-rose-500 to-pink-600' },
+                                { icon:'fa-industry', label:'Machines', sub:`${stats.machines_actives}/${stats.machines_total} actives`, path:'/tech/machines', gradient:'from-sky-500 to-blue-600' },
+                                { icon:'fa-screwdriver-wrench', label:'Interventions', sub:'Mes tâches', path:'/tech/interventions', gradient:'from-emerald-500 to-green-600' },
+                            ].map(a => (
+                                <button
+                                    key={a.path}
+                                    onClick={() => navigate(a.path)}
+                                    className="group relative overflow-hidden rounded-2xl p-4 text-left shadow-sm border border-slate-100 bg-white hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+                                >
+                                    <div className={`absolute inset-0 bg-gradient-to-br ${a.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                                    <div className="relative z-10">
+                                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${a.gradient} flex items-center justify-center mb-3 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                                            <i className={`fa-solid ${a.icon} text-white text-base`} aria-hidden="true"></i>
+                                        </div>
+                                        <p className="text-sm font-bold text-slate-800 group-hover:text-white transition-colors">{a.label}</p>
+                                        <p className="text-xs text-slate-400 group-hover:text-white/80 transition-colors mt-0.5">{a.sub}</p>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                  
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div className="flex items-center justify-between mb-5">
+                            <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">
+                                    <i className="fa-solid fa-shield-halved text-green-600 text-sm" aria-hidden="true"></i>
+                                </div>
+                                <h3 className="text-sm font-bold text-slate-800">État du Système</h3>
+                            </div>
+                            <span className="text-[10px] font-bold text-green-600 bg-green-50 border border-green-200 px-2 py-0.5 rounded-full uppercase tracking-wide">Live</span>
+                        </div>
+                        <div className="space-y-4">
+                            {[
+                                { label:'Machines Actives', value:`${stats.machines_actives}/${stats.machines_total}`, pct: Math.round((stats.machines_actives/stats.machines_total)*100), color:'bg-green-500', track:'bg-green-100' },
+                                { label:'Alertes Traitées', value:'94%', pct:94, color:'bg-sky-500', track:'bg-sky-100' },
+                                { label:'Temps Réponse', value:'12 min', pct:76, color:'bg-amber-400', track:'bg-amber-100' },
+                            ].map(r => (
+                                <div key={r.label}>
+                                    <div className="flex justify-between text-xs mb-2">
+                                        <span className="font-semibold text-slate-600">{r.label}</span>
+                                        <span className="font-black text-slate-800">{r.value}</span>
+                                    </div>
+                                    <div className={`h-2 w-full ${r.track} rounded-full overflow-hidden`}>
+                                        <div className={`h-full ${r.color} rounded-full transition-all duration-1000`} style={{ width:`${r.pct}%` }} />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                        {[
+                            { icon:'fa-circle-check', bg:'bg-emerald-600', value: stats.resolues, label:'Résolues', sub:'ce mois' },
+                            { icon:'fa-industry', bg:'bg-slate-800', value: stats.machines_total, label:'Machines', sub:'total parc' },
+                        ].map(k => (
+                            <div key={k.label} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-3">
+                                <div className={`w-10 h-10 rounded-xl ${k.bg} flex items-center justify-center flex-shrink-0`}>
+                                    <i className={`fa-solid ${k.icon} text-white text-base`} aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <p className="text-xl font-black text-slate-900">{k.value}</p>
+                                    <p className="text-xs text-slate-500 font-semibold leading-tight">{k.label}<br /><span className="text-slate-400 font-normal">{k.sub}</span></p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="xl:col-span-8">
