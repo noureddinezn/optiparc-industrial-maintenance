@@ -240,3 +240,123 @@ const DashboardTech = () => {
                 </div>
 
                 <div className="xl:col-span-8">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2">
+                            <div className="w-1 h-5 bg-indigo-600 rounded-full" />
+                            <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest">Interventions Prioritaires</h2>
+                        </div>
+                        <button
+                            onClick={() => navigate('/tech/interventions')}
+                            className="group flex items-center gap-1.5 text-xs font-bold text-indigo-600 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 transition-colors"
+                        >
+                            Voir tout
+                            <i className="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-0.5 transition-transform" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        {interventions.length === 0 ? (
+                            <EmptyState />
+                        ) : (
+                            <>
+                                
+                                <div className="hidden lg:grid grid-cols-12 gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <div className="col-span-4">Machine</div>
+                                    <div className="col-span-3">Description</div>
+                                    <div className="col-span-1 text-center">Priorité</div>
+                                    <div className="col-span-2 text-center">Statut</div>
+                                    <div className="col-span-1">Date</div>
+                                    <div className="col-span-1 text-right">Action</div>
+                                </div>
+                                <div className="divide-y divide-slate-50">
+                                    {interventions.map((inv, idx) => (
+                                        <InterventionRow key={inv.id} inv={inv} idx={idx} navigate={navigate} />
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const InterventionRow = ({ inv, idx, navigate }) => {
+    const s   = STATUS_MAP[inv.statut] ?? STATUS_MAP.en_attente;
+    const urgent = inv.priorite === 'Urgent' || inv.priority === 'Urgent';
+
+    return (
+        <div
+            className="group grid grid-cols-1 lg:grid-cols-12 gap-3 px-5 py-4 hover:bg-slate-50/80 transition-all duration-200 cursor-pointer items-center"
+            style={{ animationDelay:`${idx*50}ms` }}
+            onClick={() => navigate(`/tech/machines/${inv.machine_id}`)}
+        >
+            {/* Machine */}
+            <div className="lg:col-span-4 flex items-center gap-3">
+                <div className={`w-1.5 h-10 rounded-full flex-shrink-0 ${urgent ? 'bg-rose-500' : 'bg-slate-300'}`} />
+                <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800 group-hover:text-indigo-700 transition-colors truncate">
+                        {inv.machine?.nom ?? `Machine #${inv.machine_id}`}
+                    </p>
+                    <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                        <i className="fa-solid fa-location-dot text-[9px]" aria-hidden="true"></i>
+                        <span className="truncate">{inv.machine?.emplacement ?? '—'}</span>
+                    </p>
+                </div>
+            </div>
+
+            <div className="lg:col-span-3">
+                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{inv.description}</p>
+            </div>
+
+            <div className="lg:col-span-1 flex justify-center">
+                {urgent ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black uppercase">
+                        <i className="fa-solid fa-bolt text-[8px]" aria-hidden="true"></i>Urgent
+                    </span>
+                ) : (
+                    <span className="inline-flex items-center px-2 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold uppercase">
+                        Normal
+                    </span>
+                )}
+            </div>
+
+            <div className="lg:col-span-2 flex justify-center">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${s.bg} ${s.text} ${s.border}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${s.dot} ${inv.statut==='en_cours'?'animate-pulse':''}`} />
+                    {s.label}
+                </span>
+            </div>
+
+            <div className="lg:col-span-1 text-xs text-slate-400 font-medium">
+                {new Date(inv.created_at).toLocaleDateString('fr-FR', { day:'2-digit', month:'short' })}
+            </div>
+
+      
+            <div className="lg:col-span-1 flex justify-end">
+                <button
+                    onClick={e => { e.stopPropagation(); navigate(`/tech/machines/${inv.machine_id}/action`); }}
+                    className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-indigo-600 flex items-center justify-center transition-all duration-300 flex-shrink-0"
+                >
+                    <i className="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:text-white transition-colors" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    );
+};
+
+
+const EmptyState = () => (
+    <div className="flex flex-col items-center justify-center py-20 text-center px-6">
+        <div className="w-20 h-20 bg-green-50 rounded-3xl flex items-center justify-center mb-5 shadow-inner">
+            <i className="fa-solid fa-circle-check text-4xl text-green-500" aria-hidden="true"></i>
+        </div>
+        <h3 className="text-xl font-black text-slate-800 mb-2">Tout est à jour !</h3>
+        <p className="text-slate-400 text-sm max-w-xs leading-relaxed">
+            Aucune intervention prioritaire en attente. Excellent travail, continuez comme ça !
+        </p>
+    </div>
+);
+
+export default DashboardTech;
