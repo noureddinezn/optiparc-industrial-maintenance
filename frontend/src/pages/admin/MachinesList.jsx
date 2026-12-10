@@ -65,3 +65,69 @@ const MachinesList = () => {
               {machines.map(machine => (
                 <tr key={machine.id} className="hover:bg-slate-50/50 transition-colors">
                   <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-slate-100 p-2.5 rounded-lg text-slate-500">
+                        <i className="fa-solid fa-microchip" ></i>
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-800">{machine.nom}</p>
+                        <p className="text-xs text-slate-400 font-mono">ID: {machine.id}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-slate-600 font-medium">{machine.emplacement}</td>
+                  <td className="px-6 py-4">
+                    <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                      machine.statut === 'actif' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' :
+                      machine.statut === 'en_maintenance' ? 'bg-amber-100 text-amber-700 border border-amber-200' :
+                      'bg-rose-100 text-rose-700 border border-rose-200'
+                    }`}>
+                      {machine.statut.replace('_', ' ')}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center justify-end gap-1">
+                      <button 
+                        onClick={() => navigate(`/admin/machines/${machine.id}/qr`)}
+                        className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        title="Générer QR Code"
+                      >
+                        <i className="fa-solid fa-qrcode" ></i>
+                      </button>
+                      <button 
+                        onClick={() => navigate(`/admin/machines/${machine.id}/edit`)}
+                        className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                        title="Modifier"
+                      >
+                        <i className="fa-solid fa-pen" ></i>
+                      </button>
+                      <button 
+                        onClick={() => handleDelete(machine.id)}
+                        className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                        title="Supprimer"
+                      >
+                        <i className="fa-solid fa-trash" ></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {machines.length === 0 && (
+                <tr>
+                  <td colSpan="4" className="px-6 py-12 text-center text-slate-500">
+                    <div className="flex flex-col items-center">
+                      <i className="fa-solid fa-microchip text-4xl text-slate-300 mb-3" ></i>
+                      <p>Aucune machine trouvée dans le système.</p>
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MachinesList;
