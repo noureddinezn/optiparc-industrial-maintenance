@@ -272,3 +272,140 @@ const MachineManager = () => {
                                     includeMargin={true}
                                 />
                             </div>
+                            <p className="text-xs font-mono text-slate-400 mt-4 uppercase tracking-widest">ID: MAC-{selectedMachineForQr.id}</p>
+                        </div>
+                        
+                        <div className="bg-slate-50 px-6 py-4 border-t border-slate-100 flex gap-3">
+                            <button onClick={() => setIsQrModalOpen(false)} className="flex-1 px-4 py-2.5 font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">
+                                Fermer
+                            </button>
+                            <button onClick={handlePrintQR} className="flex-1 px-4 py-2.5 font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors flex items-center justify-center gap-2">
+                                <i className="fa-solid fa-print w-5 h-5"  ></i> Imprimer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Machine Details Modal */}
+            {isDetailsModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i className="fa-solid fa-server text-indigo-500" ></i>
+                                Détails de l'Équipement
+                            </h3>
+                            <button onClick={() => setIsDetailsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <i className="fa-solid fa-xmark w-6 h-6" ></i>
+                            </button>
+                        </div>
+                        
+                        <div className="p-6 overflow-y-auto">
+                            {loadingDetails ? (
+                                <div className="flex flex-col items-center justify-center py-12">
+                                    <i className="fa-solid fa-spinner fa-spin fa-2x text-indigo-600 mb-4" aria-hidden="true"></i>
+                                    <p className="text-slate-500 font-medium">Chargement des détails...</p>
+                                </div>
+                            ) : selectedMachineDetails ? (
+                                <div className="space-y-6">
+                                    {/* Header Info */}
+                                    <div className="flex flex-col sm:flex-row gap-6 items-start">
+                                        <div className="p-4 bg-white border-2 border-dashed border-slate-200 rounded-2xl flex-shrink-0">
+                                            <QRCodeSVG value={`http://app.optiparc.ma/machines/${selectedMachineDetails.id}`} size={100} level="M" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <h2 className="text-2xl font-black text-slate-900 mb-2">{selectedMachineDetails.nom}</h2>
+                                            <div className="flex flex-wrap gap-2 mb-4">
+                                                {getStatusBadge(selectedMachineDetails.statut)}
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                                    <i className="fa-solid fa-map-marker-alt" ></i> {selectedMachineDetails.emplacement}
+                                                </span>
+                                            </div>
+                                            <p className="text-sm font-mono text-slate-400 uppercase tracking-widest bg-slate-50 inline-block px-3 py-1 rounded-lg border border-slate-100">
+                                                ID: {selectedMachineDetails.code_qr}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* KPIs */}
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                                            <p className="text-xs font-bold text-emerald-600 uppercase mb-1">Mise en service</p>
+                                            <p className="text-lg font-black text-slate-800">{new Date(selectedMachineDetails.created_at).getFullYear()}</p>
+                                        </div>
+                                        <div className="bg-blue-50 rounded-2xl p-4 border border-blue-100">
+                                            <p className="text-xs font-bold text-blue-600 uppercase mb-1">Heures Marche</p>
+                                            <p className="text-lg font-black text-slate-800">{selectedMachineDetails.heures_marche_totales}h</p>
+                                        </div>
+                                        <div className="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+                                            <p className="text-xs font-bold text-amber-600 uppercase mb-1">Interventions</p>
+                                            <p className="text-lg font-black text-slate-800">{selectedMachineDetails.interventions?.length || 0}</p>
+                                        </div>
+                                        <div className="bg-rose-50 rounded-2xl p-4 border border-rose-100">
+                                            <p className="text-xs font-bold text-rose-600 uppercase mb-1">Alertes Total</p>
+                                            <p className="text-lg font-black text-slate-800">{selectedMachineDetails.alertes?.length || 0}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Recent Activity */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 border-t border-slate-100 pt-6">
+                                        {/* Interventions */}
+                                        <div>
+                                            <h4 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                                <i className="fa-solid fa-tools text-slate-400" ></i>
+                                                Historique Interventions
+                                            </h4>
+                                            {selectedMachineDetails.interventions?.length > 0 ? (
+                                                <div className="space-y-3">
+                                                    {selectedMachineDetails.interventions.slice(0, 3).map(inv => (
+                                                        <div key={inv.id} className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-sm">
+                                                            <div className="flex justify-between items-start mb-1">
+                                                                <span className="font-bold text-slate-700">{inv.type === 'preventive' ? 'Préventive' : 'Corrective'}</span>
+                                                                <span className="text-xs text-slate-400">{new Date(inv.created_at).toLocaleDateString('fr-FR')}</span>
+                                                            </div>
+                                                            <p className="text-slate-600 text-xs truncate" title={inv.description}>{inv.description}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="text-sm text-slate-500 italic bg-slate-50 p-4 rounded-xl">Aucune intervention enregistrée.</p>
+                                            )}
+                                        </div>
+
+                                        {/* Alertes */}
+                                        <div>
+                                            <h4 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                                <i className="fa-solid fa-exclamation-triangle text-slate-400" ></i>
+                                                Dernières Alertes
+                                            </h4>
+                                            {selectedMachineDetails.alertes?.length > 0 ? (
+                                                <div className="space-y-3">
+                                                    {selectedMachineDetails.alertes.slice(0, 3).map(alerte => (
+                                                        <div key={alerte.id} className={`rounded-xl p-3 border text-sm ${alerte.niveau === 'critique' ? 'bg-rose-50 border-rose-100' : 'bg-amber-50 border-amber-100'}`}>
+                                                            <div className="flex justify-between items-start mb-1">
+                                                                <span className={`font-bold uppercase text-[10px] tracking-widest ${alerte.niveau === 'critique' ? 'text-rose-600' : 'text-amber-600'}`}>
+                                                                    {alerte.niveau}
+                                                                </span>
+                                                                <span className="text-xs text-slate-400">{new Date(alerte.created_at).toLocaleDateString('fr-FR')}</span>
+                                                            </div>
+                                                            <p className="text-slate-700 text-xs line-clamp-2" title={alerte.message}>{alerte.message}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <p className="text-sm text-slate-500 italic bg-slate-50 p-4 rounded-xl">Aucune alerte récente.</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default MachineManager;
