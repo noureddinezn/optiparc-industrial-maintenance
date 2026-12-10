@@ -310,3 +310,158 @@ const MachineDetails = () => {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        {/* ── Right Column: Alerts & Interventions ── */}
+        <div className="space-y-6">
+          
+          {/* Active Alerts */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            <h2 className="text-lg font-bold text-slate-800 mb-4">Alertes Ouvertes</h2>
+            <div className="space-y-3">
+              {machine.alertes?.map(alerte => (
+                <div key={alerte.id} className="p-3 rounded-lg border border-rose-100 bg-rose-50 flex gap-3 items-start">
+                  <i className="fa-solid fa-triangle-exclamation text-rose-500 mt-0.5" ></i>
+                  <div>
+                    <p className="text-sm font-semibold text-rose-800">{alerte.message}</p>
+                    <p className="text-xs text-rose-600 mt-1">{new Date(alerte.created_at).toLocaleString('fr-FR')}</p>
+                  </div>
+                </div>
+              ))}
+              {machine.alertes?.length === 0 && (
+                <div className="p-4 rounded-lg border border-emerald-100 bg-emerald-50 text-center">
+                  <p className="text-sm text-emerald-700 font-medium">Aucune alerte en cours</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Last Interventions */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            <h2 className="text-lg font-bold text-slate-800 mb-4">Dernières Interventions</h2>
+            <div className="space-y-4">
+              {machine.interventions?.map(int => (
+                <div key={int.id} className="relative pl-4 border-l-2 border-slate-200">
+                  <div className="absolute w-2.5 h-2.5 bg-white border-2 border-slate-300 rounded-full -left-[6px] top-1"></div>
+                  <p className="text-sm font-semibold text-slate-800">{int.description}</p>
+                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <i className="fa-solid fa-screwdriver-wrench text-[10px]" ></i>
+                    {new Date(int.created_at).toLocaleDateString('fr-FR')} — {int.statut}
+                  </p>
+                </div>
+              ))}
+              {machine.interventions?.length === 0 && (
+                <p className="text-sm text-slate-400">Aucun historique d'intervention.</p>
+              )}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* ── Modals ── */}
+      {/* Telemetry Modal */}
+      {isTelemetryModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+              <h3 className="text-lg font-bold text-slate-800">Saisir une mesure</h3>
+              <button onClick={() => setTelemetryModalOpen(false)} className="text-slate-400 hover:text-slate-600 p-1">
+                <i className="fa-solid fa-xmark text-xl" ></i>
+              </button>
+            </div>
+            <form onSubmit={handleTelemetrySubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Température (°C)</label>
+                <input 
+                  type="number" step="0.1" required
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+                  value={telemetryForm.temperature}
+                  onChange={(e) => setTelemetryForm({...telemetryForm, temperature: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Pression (Bar)</label>
+                <input 
+                  type="number" step="0.1" required
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+                  value={telemetryForm.pression}
+                  onChange={(e) => setTelemetryForm({...telemetryForm, pression: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Vibration (mm/s) - Optionnel</label>
+                <input 
+                  type="number" step="0.1"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all"
+                  value={telemetryForm.vibration}
+                  onChange={(e) => setTelemetryForm({...telemetryForm, vibration: e.target.value})}
+                />
+              </div>
+              <div className="pt-2">
+                <button 
+                  type="submit" disabled={submitting}
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 text-white font-semibold rounded-xl shadow-sm transition-colors"
+                >
+                  {submitting ? 'Enregistrement...' : 'Enregistrer la mesure'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Fault Modal */}
+      {isFaultModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-rose-100 bg-rose-50">
+              <h3 className="text-lg font-bold text-rose-800 flex items-center gap-2">
+                <i className="fa-solid fa-triangle-exclamation" ></i>
+                Signaler un défaut
+              </h3>
+              <button onClick={() => setFaultModalOpen(false)} className="text-rose-400 hover:text-rose-600 p-1">
+                <i className="fa-solid fa-xmark text-xl" ></i>
+              </button>
+            </div>
+            <form onSubmit={handleFaultSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Description du problème</label>
+                <textarea 
+                  required rows="3"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all resize-none"
+                  placeholder="Ex: Fuite d'huile détectée au niveau de la valve principale..."
+                  value={faultForm.message}
+                  onChange={(e) => setFaultForm({...faultForm, message: e.target.value})}
+                ></textarea>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Niveau d'urgence</label>
+                <select 
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all"
+                  value={faultForm.niveau}
+                  onChange={(e) => setFaultForm({...faultForm, niveau: e.target.value})}
+                >
+                  <option value="Urgent">Urgent (Arrêt immédiat)</option>
+                  <option value="Moyen">Moyen (À vérifier rapidement)</option>
+                  <option value="Faible">Faible (Intervention planifiée)</option>
+                </select>
+              </div>
+              <div className="pt-2">
+                <button 
+                  type="submit" disabled={submitting}
+                  className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-70 text-white font-semibold rounded-xl shadow-sm transition-colors"
+                >
+                  {submitting ? 'Envoi en cours...' : 'Signaler et mettre en panne'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MachineDetails;
