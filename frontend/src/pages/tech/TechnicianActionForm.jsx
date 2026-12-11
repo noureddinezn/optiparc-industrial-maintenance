@@ -84,3 +84,88 @@ const TechnicianActionForm = () => {
                     <button 
                         onClick={() => setActiveTab('mesure')}
                         className={`flex-1 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-colors ${activeTab === 'mesure' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500'}`}
+                    >
+                        <i className="fa-solid fa-chart-simple w-5 h-5"  ></i> Mesure
+                    </button>
+                    <button 
+                        onClick={() => setActiveTab('fault')}
+                        className={`flex-1 py-2.5 text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-colors ${activeTab === 'fault' ? 'bg-rose-50 text-rose-700' : 'text-slate-500'}`}
+                    >
+                        <i className="fa-solid fa-exclamation-triangle w-5 h-5"  ></i> Défaut
+                    </button>
+                </div>
+
+                <div className="mt-6 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                    {/* MESURE FORM */}
+                    {activeTab === 'mesure' && (
+                        <form onSubmit={handleMesureSubmit} className="space-y-4 animate-in fade-in duration-300">
+                            <h2 className="text-lg font-bold text-slate-800 mb-4">Relevé Télémétrique</h2>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1">Température (°C)</label>
+                                <input 
+                                    type="number" step="0.1" required
+                                    className="w-full bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                                    value={mesureForm.temperature}
+                                    onChange={(e) => setMesureForm({...mesureForm, temperature: e.target.value})}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1">Vibration (mm/s) - Optionnel</label>
+                                <input 
+                                    type="number" step="0.1"
+                                    className="w-full bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                                    value={mesureForm.vibration}
+                                    onChange={(e) => setMesureForm({...mesureForm, vibration: e.target.value})}
+                                />
+                            </div>
+                            <button 
+                                type="submit" disabled={submitting}
+                                className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                            >
+                                <i className="fa-solid fa-check-circle w-6 h-6"  ></i>
+                                {submitting ? 'Enregistrement...' : 'Valider la mesure'}
+                            </button>
+                        </form>
+                    )}
+
+                    {/* FAULT FORM */}
+                    {activeTab === 'fault' && (
+                        <form onSubmit={handleFaultSubmit} className="space-y-4 animate-in fade-in duration-300">
+                            <h2 className="text-lg font-bold text-rose-700 mb-4">Signaler une Panne</h2>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1">Type d'intervention</label>
+                                <select 
+                                    className="w-full bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 transition-all outline-none"
+                                    value={faultForm.type}
+                                    onChange={(e) => setFaultForm({...faultForm, type: e.target.value})}
+                                >
+                                    <option value="corrective">Maintenance Corrective</option>
+                                    <option value="preventive">Maintenance Préventive</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1">Description du problème</label>
+                                <textarea 
+                                    required rows="4"
+                                    placeholder="Décrivez les symptômes observés..."
+                                    className="w-full bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 transition-all outline-none resize-none"
+                                    value={faultForm.description}
+                                    onChange={(e) => setFaultForm({...faultForm, description: e.target.value})}
+                                />
+                            </div>
+                            <button 
+                                type="submit" disabled={submitting}
+                                className="w-full mt-6 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                            >
+                                <i className="fa-solid fa-exclamation-triangle w-6 h-6"  ></i>
+                                {submitting ? 'Envoi...' : 'Déclarer la panne'}
+                            </button>
+                        </form>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default TechnicianActionForm;
