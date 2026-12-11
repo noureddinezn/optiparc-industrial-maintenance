@@ -258,3 +258,133 @@ const TechMachinesList = () => {
                             }`}>
                                 {f.count}
                             </span>
+                        </button>
+                    ))}
+
+                    {/* Separator */}
+                    <div className="w-px h-6 bg-slate-200 mx-1 hidden lg:block" />
+
+                    {/* View toggle */}
+                    <div className="flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+                        <button
+                            onClick={() => setView('grid')}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${view === 'grid' ? 'bg-white shadow-sm text-green-700' : 'text-slate-400 hover:text-slate-600'}`}
+                        >
+                            <i className="fa-solid fa-grip text-sm" aria-hidden="true"></i>
+                        </button>
+                        <button
+                            onClick={() => setView('list')}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${view === 'list' ? 'bg-white shadow-sm text-green-700' : 'text-slate-400 hover:text-slate-600'}`}
+                        >
+                            <i className="fa-solid fa-list text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* ── Results count ── */}
+            {!loading && (
+                <p className="text-xs text-slate-400 font-medium mb-4 px-1">
+                    <span className="text-slate-700 font-bold">{filtered.length}</span> machine{filtered.length !== 1 ? 's' : ''} trouvée{filtered.length !== 1 ? 's' : ''}
+                    {search && <span> pour "<span className="text-green-700">{search}</span>"</span>}
+                </p>
+            )}
+
+            {/* ── Content ── */}
+            {loading ? (
+                <div className="flex flex-col items-center justify-center py-24 gap-4">
+                    <div className="relative">
+                        <i className="fa-solid fa-spinner fa-spin fa-2x text-green-600" aria-hidden="true"></i>
+                    </div>
+                    <p className="text-slate-500 font-medium text-sm">Chargement du parc machines…</p>
+                </div>
+
+            ) : filtered.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-slate-200 p-16 text-center shadow-sm">
+                    <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i className="fa-solid fa-industry text-4xl text-slate-300" aria-hidden="true"></i>
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-800 mb-2">
+                        {search ? 'Aucun résultat trouvé' : 'Aucune machine assignée'}
+                    </h3>
+                    <p className="text-slate-400 text-sm max-w-xs mx-auto">
+                        {search
+                            ? 'Essayez avec un autre terme de recherche ou changez le filtre.'
+                            : 'Aucun équipement ne vous est assigné pour le moment.'}
+                    </p>
+                    {search && (
+                        <button onClick={() => { setSearch(''); setFilter('tous'); }} className="mt-4 px-4 py-2 bg-green-700 text-white text-sm font-bold rounded-xl hover:bg-green-800 transition-colors">
+                            Réinitialiser
+                        </button>
+                    )}
+                </div>
+
+            ) : view === 'grid' ? (
+                /* Grid view */
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                    {filtered.map(machine => (
+                        <MachineCard
+                            key={machine.id}
+                            machine={machine}
+                            onClick={() => navigate(`/tech/machines/${machine.id}`)}
+                        />
+                    ))}
+                </div>
+
+            ) : (
+                /* List view */
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    {/* Table header */}
+                    <div className="grid grid-cols-12 gap-4 px-6 py-3 bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                        <div className="col-span-4">Machine</div>
+                        <div className="col-span-3">Emplacement</div>
+                        <div className="col-span-2 text-center">Statut</div>
+                        <div className="col-span-2">État</div>
+                        <div className="col-span-1 text-right">Action</div>
+                    </div>
+                    <div className="divide-y divide-slate-50">
+                        {filtered.map(machine => {
+                            const s = getStatus(machine.statut);
+                            return (
+                                <div
+                                    key={machine.id}
+                                    onClick={() => navigate(`/tech/machines/${machine.id}`)}
+                                    className="grid grid-cols-12 gap-4 px-6 py-4 hover:bg-slate-50/70 cursor-pointer transition-colors items-center group"
+                                >
+                                    <div className="col-span-4 flex items-center gap-3">
+                                        <div className={`w-2 h-10 rounded-full flex-shrink-0 ${s.topBar}`} />
+                                        <div>
+                                            <p className="text-sm font-bold text-slate-800 group-hover:text-green-700 transition-colors">{machine.nom}</p>
+                                            <p className="text-xs text-slate-400 font-mono">#{String(machine.id).padStart(3,'0')}</p>
+                                        </div>
+                                    </div>
+                                    <div className="col-span-3 flex items-center gap-1.5 text-sm text-slate-500">
+                                        <i className="fa-solid fa-location-dot text-xs text-slate-400" aria-hidden="true"></i>
+                                        <span className="truncate">{machine.emplacement}</span>
+                                    </div>
+                                    <div className="col-span-2 flex justify-center">
+                                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${s.badge}`}>
+                                            <span className={`w-1.5 h-1.5 rounded-full ${s.dot} ${s.dotPulse ? 'animate-pulse' : ''}`} />
+                                            {s.label}
+                                        </span>
+                                    </div>
+                                    <div className="col-span-2 flex items-center gap-1">
+                                        <i className={`fa-solid ${s.icon} text-xs ${s.iconColor}`} aria-hidden="true"></i>
+                                        <span className={`text-xs font-semibold ${s.textColor}`}>{s.text}</span>
+                                    </div>
+                                    <div className="col-span-1 flex justify-end">
+                                        <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-green-600 flex items-center justify-center transition-all">
+                                            <i className="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:text-white transition-colors" aria-hidden="true"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default TechMachinesList;
