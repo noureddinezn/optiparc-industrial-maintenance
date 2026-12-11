@@ -88,3 +88,94 @@ const TechInterventions = () => {
             {loading ? (
                 <div className="flex justify-center p-20">
                     <i className="fa-solid fa-spinner fa-spin fa-2x text-sky-500" aria-hidden="true"></i>
+                </div>
+            ) : interventions.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-12 text-center relative overflow-hidden group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/50 to-teal-50/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div className="relative z-10">
+                        <div className="w-24 h-24 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                            <i className="fa-solid fa-check-circle w-12 h-12"  ></i>
+                        </div>
+                        <h2 className="text-2xl font-black text-slate-800 mb-2">Aucune intervention en cours !</h2>
+                        <p className="text-slate-500 text-lg">Vous êtes à jour dans vos tâches. Bon travail !</p>
+                    </div>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                    {/* Colonne: En attente */}
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between pb-2 border-b-2 border-amber-500/20">
+                            <h2 className="font-bold text-slate-700 flex items-center gap-2">
+                                <span className="w-3 h-3 rounded-full bg-amber-500"></span> À Faire
+                            </h2>
+                            <span className="bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full text-xs">
+                                {interventions.filter(i => i.statut === 'en_attente').length}
+                            </span>
+                        </div>
+                        {interventions.filter(i => i.statut === 'en_attente').map(inv => (
+                            <InterventionCard 
+                                key={inv.id} 
+                                inv={inv} 
+                                ui={getStatusUI(inv.statut)} 
+                                onUpdate={updateStatus} 
+                                onComplete={() => handleOpenCompleteModal(inv.id)}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Colonne: En cours */}
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between pb-2 border-b-2 border-sky-500/20">
+                            <h2 className="font-bold text-slate-700 flex items-center gap-2">
+                                <span className="w-3 h-3 rounded-full bg-sky-500 animate-pulse"></span> En Cours
+                            </h2>
+                            <span className="bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full text-xs">
+                                {interventions.filter(i => i.statut === 'en_cours').length}
+                            </span>
+                        </div>
+                        {interventions.filter(i => i.statut === 'en_cours').map(inv => (
+                            <InterventionCard 
+                                key={inv.id} 
+                                inv={inv} 
+                                ui={getStatusUI(inv.statut)} 
+                                onUpdate={updateStatus} 
+                                onComplete={() => handleOpenCompleteModal(inv.id)}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Colonne: Terminée */}
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between pb-2 border-b-2 border-emerald-500/20">
+                            <h2 className="font-bold text-slate-700 flex items-center gap-2">
+                                <span className="w-3 h-3 rounded-full bg-emerald-500"></span> Terminées
+                            </h2>
+                            <span className="bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full text-xs">
+                                {interventions.filter(i => i.statut === 'terminee' || i.statut === 'resolue').length}
+                            </span>
+                        </div>
+                        {interventions.filter(i => i.statut === 'terminee' || i.statut === 'resolue').map(inv => (
+                            <InterventionCard 
+                                key={inv.id} 
+                                inv={inv} 
+                                ui={getStatusUI(inv.statut)} 
+                                onUpdate={updateStatus} 
+                                onComplete={() => handleOpenCompleteModal(inv.id)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Complete Intervention Modal */}
+            {isCompleteModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
+                        <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <h2 className="text-xl font-black text-slate-800">Clôturer l'Intervention</h2>
+                            <button onClick={() => setIsCompleteModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors bg-white p-2 rounded-full hover:bg-slate-100">
+                                <i className="fa-solid fa-times w-5 h-5" ></i>
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <form onSubmit={handleCompleteIntervention} className="space-y-5">
