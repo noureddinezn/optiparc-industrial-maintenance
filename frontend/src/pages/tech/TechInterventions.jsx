@@ -179,3 +179,93 @@ const TechInterventions = () => {
                         </div>
                         <div className="p-6">
                             <form onSubmit={handleCompleteIntervention} className="space-y-5">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-bold text-slate-700">Compte Rendu (Obligatoire)</label>
+                                    <textarea 
+                                        required
+                                        rows="5"
+                                        value={compteRendu}
+                                        onChange={e => setCompteRendu(e.target.value)}
+                                        placeholder="Décrivez les actions effectuées, les pièces remplacées, etc."
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-emerald-500 focus:bg-white outline-none focus:ring-4 focus:ring-emerald-500/10 resize-none"
+                                    ></textarea>
+                                </div>
+                                <div className="pt-2 flex justify-end gap-3">
+                                    <button type="button" onClick={() => setIsCompleteModalOpen(false)} className="px-5 py-2.5 text-slate-600 font-bold hover:bg-slate-100 rounded-xl transition-colors text-sm">
+                                        Annuler
+                                    </button>
+                                    <button type="submit" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-70 text-sm">
+                                        {submitting ? 'Validation...' : 'Valider & Terminer'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const InterventionCard = ({ inv, ui, onUpdate, onComplete }) => {
+    const statusIconObj = ui.icon;
+    const isEnAttente = inv.statut === 'en_attente';
+    const isEnCours = inv.statut === 'en_cours';
+
+    return (
+        <div className={`bg-white rounded-2xl shadow-sm hover:shadow-md border ${inv.priorite === 'Urgent' ? 'border-rose-200 ring-1 ring-rose-500/10' : 'border-slate-100'} overflow-hidden transition-all duration-300 group relative`}>
+            {/* Top Indicator */}
+            <div className={`h-1.5 w-full ${inv.priorite === 'Urgent' ? 'bg-rose-500' : ui.bg}`}></div>
+            
+            <div className="p-5">
+                <div className="flex justify-between items-start mb-3">
+                    <div className={`p-2 rounded-lg bg-gradient-to-br ${ui.gradient} ${ui.color} shadow-sm`}>
+                        <i className={`fa-solid ${statusIconObj} w-5 h-5 ${ui.spin ? 'fa-spin' : ''}`} ></i>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                        {inv.priorite === 'Urgent' && (
+                            <span className="text-[10px] uppercase tracking-wider font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100">Urgent</span>
+                        )}
+                        <span className="text-[11px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100 flex items-center gap-1">
+                            <i className="fa-solid fa-calendar w-2.5 h-2.5"  ></i>
+                            {new Date(inv.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
+                        </span>
+                    </div>
+                </div>
+                
+                <h3 className="font-bold text-slate-900 text-lg leading-tight mb-2 group-hover:text-sky-600 transition-colors">
+                    {inv.machine?.nom || 'Machine Inconnue'}
+                </h3>
+                <p className="text-sm text-slate-600 line-clamp-2 mb-5">
+                    {inv.description || "Aucune description fournie."}
+                </p>
+
+                {/* Actions */}
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span className={`text-xs font-bold ${ui.color}`}>
+                        {ui.text}
+                    </span>
+                    
+                    {isEnAttente && (
+                        <button 
+                            onClick={() => onUpdate(inv.id, 'en_cours')}
+                            className="text-xs font-bold bg-sky-50 text-sky-600 hover:bg-sky-500 hover:text-white px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 border border-sky-100 hover:border-sky-500"
+                        >
+                            Démarrer <i className="fa-solid fa-chevron-right w-3 h-3"  ></i>
+                        </button>
+                    )}
+                    {isEnCours && (
+                        <button 
+                            onClick={onComplete}
+                            className="text-xs font-bold bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 border border-emerald-100 hover:border-emerald-500"
+                        >
+                            Terminer <i className="fa-solid fa-check-circle w-3 h-3"  ></i>
+                        </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default TechInterventions;
