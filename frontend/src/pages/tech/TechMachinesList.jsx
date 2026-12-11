@@ -128,3 +128,133 @@ const MachineCard = ({ machine, onClick }) => {
 
 /* ═══════════════════════════════════════════
    STAT CARD
+   ═══════════════════════════════════════════ */
+const StatCard = ({ icon, iconBg, iconColor, value, label, sub }) => (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
+        <div className={`w-12 h-12 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
+            <i className={`fa-solid ${icon} text-xl ${iconColor}`} aria-hidden="true"></i>
+        </div>
+        <div>
+            <p className="text-2xl font-black text-slate-900">{value}</p>
+            <p className="text-sm font-semibold text-slate-600">{label}</p>
+            {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
+        </div>
+    </div>
+);
+
+/* ═══════════════════════════════════════════
+   MAIN COMPONENT
+   ═══════════════════════════════════════════ */
+const TechMachinesList = () => {
+    const navigate = useNavigate();
+    const [machines, setMachines] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState('');
+    const [filter, setFilter] = useState('tous');
+    const [view, setView] = useState('grid'); // 'grid' | 'list'
+
+    useEffect(() => { fetchMachines(); }, []);
+
+    const fetchMachines = async () => {
+        try {
+            setLoading(true);
+            const response = await api.get('/machines');
+            setMachines(response.data);
+        } catch {
+            setMachines([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    /* ── Derived stats ── */
+    const stats = useMemo(() => ({
+        total:        machines.length,
+        operational:  machines.filter(m => m.statut === 'opérationnel').length,
+        panne:        machines.filter(m => m.statut === 'en_panne').length,
+        maintenance:  machines.filter(m => m.statut === 'en_maintenance').length,
+    }), [machines]);
+
+    /* ── Filtered list ── */
+    const filtered = useMemo(() => machines.filter(m => {
+        const matchSearch = (m.nom + m.emplacement).toLowerCase().includes(search.toLowerCase());
+        const matchFilter = filter === 'tous' || m.statut === filter;
+        return matchSearch && matchFilter;
+    }), [machines, search, filter]);
+
+    const FILTERS = [
+        { key: 'tous',           label: 'Toutes',      count: stats.total },
+        { key: 'opérationnel',   label: 'Opérationnel',count: stats.operational },
+        { key: 'en_panne',       label: 'En Panne',    count: stats.panne },
+        { key: 'en_maintenance', label: 'Maintenance', count: stats.maintenance },
+    ];
+
+    return (
+        <div className="max-w-[1400px] mx-auto pb-16">
+
+            {/* ── Page Header ── */}
+            <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                    <div className="flex items-center gap-2 mb-1">
+                        <div className="w-1 h-6 bg-green-600 rounded-full" />
+                        <span className="text-xs font-bold uppercase tracking-widest text-green-700">Parc Industriel</span>
+                    </div>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">Mes Machines</h1>
+                    <p className="text-slate-500 text-sm mt-1.5">
+                        Supervisez et diagnostiquez vos équipements assignés.
+                    </p>
+                </div>
+                <button
+                    onClick={fetchMachines}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:border-green-400 hover:text-green-700 transition-all shadow-sm self-start sm:self-auto"
+                >
+                    <i className="fa-solid fa-rotate-right text-xs" aria-hidden="true"></i>
+                    Actualiser
+                </button>
+            </div>
+
+            {/* ── Stats Grid ── */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <StatCard icon="fa-industry"            iconBg="bg-slate-100"    iconColor="text-slate-700"   value={stats.total}        label="Total Machines"     sub="Parc complet" />
+                <StatCard icon="fa-circle-check"        iconBg="bg-emerald-50"   iconColor="text-emerald-600" value={stats.operational}  label="Opérationnelles"    sub="En service" />
+                <StatCard icon="fa-circle-xmark"        iconBg="bg-rose-50"      iconColor="text-rose-600"    value={stats.panne}        label="En Panne"           sub={stats.panne > 0 ? 'Action requise' : 'Aucune alerte'} />
+                <StatCard icon="fa-screwdriver-wrench"  iconBg="bg-amber-50"     iconColor="text-amber-600"   value={stats.maintenance}  label="Maintenance"        sub="En cours" />
+            </div>
+
+            {/* ── Search + Filter Bar ── */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6 flex flex-col lg:flex-row gap-4">
+                {/* Search */}
+                <div className="relative flex-1">
+                    <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm" aria-hidden="true"></i>
+                    <input
+                        type="text"
+                        placeholder="Rechercher une machine ou un emplacement..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 focus:bg-white transition-all"
+                    />
+                    {search && (
+                        <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i className="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                        </button>
+                    )}
+                </div>
+
+                {/* Filter pills */}
+                <div className="flex items-center gap-2 flex-wrap">
+                    {FILTERS.map(f => (
+                        <button
+                            key={f.key}
+                            onClick={() => setFilter(f.key)}
+                            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                                filter === f.key
+                                    ? 'bg-green-700 text-white border-green-700 shadow-lg shadow-green-700/20'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-green-400 hover:text-green-700'
+                            }`}
+                        >
+                            {f.label}
+                            <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                                filter === f.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                            }`}>
+                                {f.count}
+                            </span>
