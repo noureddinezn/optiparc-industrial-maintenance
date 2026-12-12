@@ -106,3 +106,110 @@ function LoginPage() {
           {/* Glass card */}
           <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl shadow-black/30 border border-white/20 overflow-hidden">
             {/* Card header */}
+            <div className="bg-gradient-to-r from-green-700 to-green-800 px-8 py-6 text-center">
+              <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i className="fa-solid fa-right-to-bracket text-2xl text-white" aria-hidden="true"></i>
+              </div>
+              <h1 className="text-2xl font-black text-white">Bienvenue</h1>
+              <p className="text-green-200 text-sm mt-1">Connectez-vous à votre espace OptiParc</p>
+            </div>
+            {/* Form body */}
+            <div className="px-8 py-8">
+              <Login onNavigate={() => navigate('/register')} />
+            </div>
+          </div>
+
+          {/* Bottom link */}
+          <p className="text-center text-white/60 text-sm mt-6">
+            © {new Date().getFullYear()} OptiParc — Plateforme GMAO
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   REGISTER PAGE
+   ═══════════════════════════════════════════ */
+function RegisterPage() {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen relative flex flex-col" style={authBgStyle}>
+      {/* Decorative elements */}
+      <div className="absolute -top-32 -right-32 w-96 h-96 bg-green-500/10 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 -left-20 w-80 h-80 bg-emerald-400/8 rounded-full blur-3xl" />
+      <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+
+      {/* Navbar */}
+      <AuthNavbar activePage="register" />
+
+      {/* Form centered */}
+      <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-24">
+        <div className="w-full max-w-md">
+          {/* Glass card */}
+          <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl shadow-black/30 border border-white/20 overflow-hidden">
+            {/* Card header */}
+            <div className="bg-gradient-to-r from-green-700 to-green-800 px-8 py-6 text-center">
+              <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i className="fa-solid fa-user-plus text-2xl text-white" aria-hidden="true"></i>
+              </div>
+              <h1 className="text-2xl font-black text-white">Créer un compte</h1>
+              <p className="text-green-200 text-sm mt-1">Rejoignez la plateforme GMAO OptiParc</p>
+            </div>
+            {/* Form body */}
+            <div className="px-8 py-8">
+              <Register onNavigate={() => navigate('/login')} />
+            </div>
+          </div>
+
+          {/* Bottom link */}
+          <p className="text-center text-white/60 text-sm mt-6">
+            © {new Date().getFullYear()} OptiParc — Plateforme GMAO
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+          <Route path="/admin/dashboard" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+          <Route path="/admin/machines" element={<AdminLayout><MachinesList /></AdminLayout>} />
+          <Route path="/admin/machines/new" element={<AdminLayout><MachineForm /></AdminLayout>} />
+          <Route path="/admin/machines/:id/edit" element={<AdminLayout><MachineForm /></AdminLayout>} />
+          <Route path="/admin/machines/:id/qr" element={<AdminLayout><MachineQRCode /></AdminLayout>} />
+          <Route path="/admin/interventions" element={<AdminLayout><AdminInterventions /></AdminLayout>} />
+          <Route path="/admin/alertes" element={<AdminLayout><AdminAlertes /></AdminLayout>} />
+          <Route path="/admin/techniciens" element={<AdminLayout><AdminTechnicians /></AdminLayout>} />
+          <Route path="/admin/parametres" element={<AdminLayout><AdminParametres /></AdminLayout>} />
+          <Route path="/admin/profile" element={<AdminLayout><AdminProfile /></AdminLayout>} />
+
+          <Route path="/tech" element={<TechLayout><DashboardTech /></TechLayout>} />
+          <Route path="/tech/dashboard" element={<TechLayout><DashboardTech /></TechLayout>} />
+          <Route path="/tech/machines" element={<TechLayout><TechMachinesList /></TechLayout>} />
+          <Route path="/tech/interventions" element={<TechLayout><TechInterventions /></TechLayout>} />
+          <Route path="/tech/signaler" element={<TechLayout><TechSignalerProbleme /></TechLayout>} />
+          <Route path="/tech/profile" element={<TechLayout><TechnicianProfile userId={1} /></TechLayout>} />
+          <Route path="/tech/scanner" element={<TechLayout><QRScannerView /></TechLayout>} />
+          <Route path="/tech/machines/:id" element={<TechLayout><MachineDetails /></TechLayout>} />
+          <Route path="/tech/machines/:id/action" element={<TechLayout><TechnicianActionForm userId={1} /></TechLayout>} />
+
+          <Route path="/" element={<LandingPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+
+export default App;
