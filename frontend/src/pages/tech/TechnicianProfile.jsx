@@ -239,3 +239,123 @@ const TechnicianProfile = ({ userId = 1 }) => {
                         </div>
                         <p className="text-3xl font-black text-slate-800">{enCours}</p>
                     </div>
+
+                    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div className="flex items-center gap-3 text-slate-500 mb-2">
+                            <i className="fa-solid fa-check-circle w-5 h-5 text-emerald-500"  ></i>
+                            <h3 className="font-semibold text-sm">Résolues</h3>
+                        </div>
+                        <p className="text-3xl font-black text-slate-800">{terminees}</p>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-2xl p-5 shadow-sm border border-indigo-900 flex flex-col justify-between text-white relative overflow-hidden">
+                        <div className="absolute -right-4 -bottom-4 opacity-10 transition-transform duration-500 hover:scale-110">
+                            <i className="fa-solid fa-certificate w-32 h-32"  ></i>
+                        </div>
+                        <div className="relative z-10">
+                            <h3 className="font-medium text-indigo-200 text-sm mb-1">Taux de Résolution</h3>
+                            <div className="flex items-end gap-1">
+                                <p className="text-4xl font-black">{resolutionRate}</p>
+                                <span className="text-lg font-bold text-indigo-300 mb-1">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* ── 3. Modern Activity Timeline ── */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <h2 className="text-xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+                        <i className="fa-solid fa-clock w-6 h-6 text-indigo-500"  ></i>
+                        Historique des Interventions
+                    </h2>
+
+                    {interventions.length === 0 ? (
+                        <div className="text-center py-12 text-slate-500">
+                            <i className="fa-solid fa-screwdriver-wrench w-12 h-12 mx-auto mb-3 text-slate-300"  ></i>
+                            <p>Aucune intervention dans l'historique.</p>
+                        </div>
+                    ) : (
+                        <div className="relative pl-6 sm:pl-8 space-y-10 before:absolute before:inset-0 before:ml-[1.7rem] sm:before:ml-[2.2rem] before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+                            {interventions.map((int, index) => {
+                                const isTermine = int.statut === 'termine';
+                                const isEnCours = int.statut === 'en_cours';
+                                const dotColor = isTermine ? 'bg-emerald-500 border-emerald-100' : isEnCours ? 'bg-indigo-500 border-indigo-100' : 'bg-amber-500 border-amber-100';
+                                const badgeStyle = isTermine ? 'bg-emerald-50 text-emerald-700 ring-emerald-500/20' : isEnCours ? 'bg-indigo-50 text-indigo-700 ring-indigo-500/20' : 'bg-amber-50 text-amber-700 ring-amber-500/20';
+
+                                return (
+                                    <div key={int.id} className="relative group md:w-1/2 md:even:ml-auto md:even:pl-10 md:odd:pr-10">
+                                        <div className={`absolute -left-[2.1rem] sm:-left-[2.6rem] top-1 h-4 w-4 rounded-full border-4 ${dotColor} shadow-sm z-10 transition-transform group-hover:scale-125 md:left-auto md:right-[-2.6rem] md:group-even:left-[-2.6rem]`}></div>
+                                        <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300">
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                                                <h3 className="font-bold text-slate-800 text-lg">{int.machine?.nom || `Équipement #${int.machine_id}`}</h3>
+                                                <time className="text-sm font-semibold text-slate-400 font-mono">{new Date(int.created_at).toLocaleDateString('fr-FR')}</time>
+                                            </div>
+                                            <span className={`inline-flex items-center rounded-md px-2 py-1 mb-3 text-xs font-medium ring-1 ring-inset ${badgeStyle}`}>{int.statut.replace('_', ' ').toUpperCase()}</span>
+                                            <p className="text-slate-600 leading-relaxed text-sm">{int.description || "Intervention sans description détaillée."}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* ── 4. Edit Profile Modal ── */}
+            {isEditModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
+                            <h3 className="text-lg font-bold text-slate-900">Modifier le Profil</h3>
+                            <button onClick={() => setIsEditModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                                <i className="fa-solid fa-xmark w-6 h-6"  ></i>
+                            </button>
+                        </div>
+                        
+                        <form onSubmit={handleEditSubmit} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1">Numéro de Téléphone</label>
+                                <input 
+                                    type="text" 
+                                    className="w-full bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                                    value={editForm.phone}
+                                    onChange={(e) => setEditForm({...editForm, phone: e.target.value})}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-1">Nouveau Mot de Passe (Optionnel)</label>
+                                <input 
+                                    type="password" 
+                                    className="w-full bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                                    placeholder="Laissez vide pour conserver l'actuel"
+                                    value={editForm.password}
+                                    onChange={(e) => setEditForm({...editForm, password: e.target.value})}
+                                />
+                            </div>
+                            
+                            <div className="mt-8 flex gap-3">
+                                <button 
+                                    type="button" 
+                                    onClick={() => setIsEditModalOpen(false)}
+                                    className="flex-1 px-4 py-2.5 text-sm font-bold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors"
+                                >
+                                    Annuler
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    disabled={isSaving}
+                                    className="flex-1 px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition-colors shadow-sm disabled:opacity-70 flex justify-center items-center gap-2"
+                                >
+                                    {isSaving && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
+                                    Enregistrer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default TechnicianProfile;
